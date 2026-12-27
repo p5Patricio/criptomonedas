@@ -1,0 +1,13 @@
+---
+import { pinHeights } from '@/domain/seal';
+import { sealOf } from '@/domain/sha256';
+interface Props { text: string }
+/** Flat view of a seal, computed from a name: the taller the pin, the larger the square. */
+const pins = pinHeights(sealOf(Astro.props.text));
+---
+<svg class="seal-mark" viewBox="0 0 80 80" aria-hidden="true">
+  {pins.map((h, i) => {
+    const size = 1.6 + (h / 15) * 7.6;
+    return <rect x={(i % 8) * 10 + 5 - size / 2} y={Math.floor(i / 8) * 10 + 5 - size / 2} width={size} height={size} rx="0.8" />;
+  })}
+</svg>

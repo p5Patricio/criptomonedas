@@ -1,0 +1,17 @@
+export const SOURCES: { label: string; href: string }[] = [
+  { label: 'Bitcoin: A Peer-to-Peer Electronic Cash System, Satoshi Nakamoto, 2008', href: 'https://bitcoin.org/bitcoin.pdf' },
+  { label: 'Bitcoin’s Academic Pedigree, Narayanan y Clark, 2017', href: 'https://queue.acm.org/detail.cfm?id=3136559' },
+  { label: 'Bloque génesis, valores originales', href: 'https://en.bitcoin.it/wiki/Genesis_block' },
+  { label: 'La fusión de Ethereum, ethereum.org', href: 'https://ethereum.org/roadmap/merge/' },
+  { label: 'Informe de minería digital, Universidad de Cambridge, 2025', href: 'https://www.jbs.cam.ac.uk/faculty-research/centres/alternative-finance/publications/cambridge-digital-mining-industry-report/' },
+  { label: 'Sentencia COPA contra Wright, Tribunal Superior de Inglaterra, 2024', href: 'https://www.judiciary.uk/wp-content/uploads/2024/05/COPA-v-Wright-Judgment.pdf' },
+  { label: 'Adam Back niega ser Satoshi, CoinDesk, abril de 2026', href: 'https://www.coindesk.com/markets/2026/04/08/adam-back-denies-he-s-satoshi-nakamoto-after-nyt-report-claims-he-s-bitcoin-s-creator' },
+  { label: 'David Schwartz niega ser Satoshi, Digital Today, diciembre de 2026', href: 'https://www.digitaltoday.co.kr/en/view/138402/ripple-ex-cto-david-schwartz-again-denies-being-satoshi-nakamoto' },
+  { label: 'Reconstrucción del patrón de minado de Satoshi, Bitquery, 2026', href: 'https://bitquery.io/investigations/satoshi-nakamoto-net-worth' },
+  { label: 'Satoshi Nakamoto: horarios, idioma y candidatos, Wikipedia', href: 'https://en.wikipedia.org/wiki/Satoshi_Nakamoto' },
+  { label: 'Taproot, Bitcoin Wiki', href: 'https://en.bitcoin.it/wiki/Taproot' },
+  { label: 'SegWit2x, Bitcoin Wiki', href: 'https://en.bitcoin.it/wiki/SegWit2x' },
+  { label: 'DigiCash, Wikipedia', href: 'https://en.wikipedia.org/wiki/DigiCash' },
+  { label: 'Reforma de la ley bitcoin en El Salvador, Decrypt, 2025', href: 'https://decrypt.co/303626/el-salvador-bitcoin-law-amendment-imf-loan' },
+  { label: 'Unbounded, la letra de los títulos, pagada desde una blockchain', href: 'https://fonts.google.com/specimen/Unbounded/about' },
+];
