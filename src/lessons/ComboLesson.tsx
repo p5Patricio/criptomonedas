@@ -1,31 +1,27 @@
 import { useMemo, useState } from 'react';
+import { copy } from '@/content';
+import type { Lang } from '@/content/lang';
+import { Cites } from '@/ui/Cites';
 import { Stage } from '@/ui/Stage';
 
 const load = () => import('@/scene/scenes/ComboScene');
 
-const RESULTS = {
-  both: { name: 'Bitcoin', text: 'La moneda necesita la cadena para saber quién tiene qué. La cadena necesita la moneda para premiar a quien la cuida. Por eso nacieron juntas y por eso se confunden.' },
-  chain: { name: 'Hyperledger Fabric', text: 'Una cadena sin moneda. Varias empresas comparten un registro que ninguna puede alterar a solas, por ejemplo para rastrear alimentos. Como ya se conocen, no hace falta premiar a nadie.' },
-  coin: { name: 'eCash, de DigiCash', text: 'Dinero digital protegido con criptografía, en los años noventa y sin cadena. Una empresa llevaba la cuenta. Cuando quebró, en 1998, el sistema se fue con ella.' },
-  none: { name: 'Tu banco de siempre', text: 'Tu saldo es un número en la base de datos de una empresa. Es rápido y puede corregir errores, pero dependes de que esa empresa responda.' },
-};
-
-export default function ComboLesson() {
+export default function ComboLesson({ lang }: { lang: Lang }) {
+  const t = copy[lang].combo;
   const [chain, setChain] = useState(true);
   const [coin, setCoin] = useState(true);
   const state = useMemo(() => ({ chain, coin }), [chain, coin]);
-  const result = RESULTS[chain ? (coin ? 'both' : 'chain') : coin ? 'coin' : 'none'];
+  const result = t.results[chain ? (coin ? 'both' : 'chain') : coin ? 'coin' : 'none'];
   return (
     <div className="lesson lesson--combo">
-      <Stage load={load} state={state}
-        label={`${chain ? 'Una cadena de bloques' : 'Un archivero central'} ${coin ? 'con monedas' : 'con documentos'}. Ejemplo: ${result.name}.`} />
+      <Stage load={load} state={state} label={t.stageLabel(chain, coin, result.name)} failed={copy[lang].stage.failed} />
       <div className="switches">
-        <label className="switch"><input type="checkbox" role="switch" checked={chain} onChange={(e) => setChain(e.target.checked)} /><span>Blockchain</span></label>
-        <label className="switch"><input type="checkbox" role="switch" checked={coin} onChange={(e) => setCoin(e.target.checked)} /><span>Moneda</span></label>
+        <label className="switch"><input type="checkbox" role="switch" checked={chain} onChange={(e) => setChain(e.target.checked)} /><span>{t.chainSwitch}</span></label>
+        <label className="switch"><input type="checkbox" role="switch" checked={coin} onChange={(e) => setCoin(e.target.checked)} /><span>{t.coinSwitch}</span></label>
       </div>
       <div className="combo__result" aria-live="polite">
         <h3>{result.name}</h3>
-        <p>{result.text}</p>
+        <p>{result.text} <Cites ids={result.cite} lang={lang} /></p>
       </div>
     </div>
   );

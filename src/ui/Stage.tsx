@@ -7,12 +7,14 @@ interface Props<S> {
   state: S;
   /** What the scene shows right now, for people who cannot see it. */
   label: string;
+  /** Fallback shown when WebGL cannot start. */
+  failed: string;
   className?: string;
   onPick?: (id: number) => void;
   turnable?: boolean;
 }
 
-export function Stage<S>({ load, state, label, className = '', onPick, turnable = true }: Props<S>) {
+export function Stage<S>({ load, state, label, failed, className = '', onPick, turnable = true }: Props<S>) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const stage = useRef<StageCore<S> | null>(null);
   const latest = useRef({ state, onPick });
@@ -52,7 +54,7 @@ export function Stage<S>({ load, state, label, className = '', onPick, turnable 
     <div className={`stage ${className}`} data-status={status} role={status === 'failed' ? undefined : 'img'} aria-label={status === 'failed' ? undefined : label}>
       <canvas ref={canvas} aria-hidden="true" />
       {status === 'failed' && (
-        <p className="stage__failed">Tu navegador no pudo abrir la escena 3D. Los controles y los textos funcionan igual.</p>
+        <p className="stage__failed">{failed}</p>
       )}
     </div>
   );

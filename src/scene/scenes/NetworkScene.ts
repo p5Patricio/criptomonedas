@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CAPTURE, COMPUTERS } from '@/domain/network';
 import { SceneModel, type Frame } from '../engine';
-import { box, COLORS, floor, light, matte } from '../parts';
+import { box, COLORS, floor, light, matte, themed } from '../parts';
 import { Springs } from '../springs';
 
 export type PaymentStep = 0 | 1 | 2 | 3 | 4;
@@ -29,7 +29,7 @@ export default class NetworkScene extends SceneModel<NetworkState> {
   private readonly noteOn = new Springs(COMPUTERS, 200, 26);
   private readonly pale = matte(COLORS.block);
   private readonly orange = matte(COLORS.seal, 0.5);
-  private readonly ink = matte(COLORS.ink);
+  private readonly ink = themed(matte(COLORS.ink), 'void');
   private readonly green = matte(COLORS.mould);
   private readonly wallet = new THREE.Group();
   private readonly queue: THREE.Group[] = [];

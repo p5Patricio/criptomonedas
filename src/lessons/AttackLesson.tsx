@@ -1,10 +1,13 @@
 import { useMemo, useState } from 'react';
+import { copy } from '@/content';
+import type { Lang } from '@/content/lang';
 import { CAPTURE, COMPUTERS, race } from '@/domain/network';
 import { Stage } from '@/ui/Stage';
 
 const load = () => import('@/scene/scenes/NetworkScene');
 
-export default function AttackLesson() {
+export default function AttackLesson({ lang }: { lang: Lang }) {
+  const t = copy[lang].attack;
   const [yours, setYours] = useState(2);
   const [running, setRunning] = useState(false);
   const result = race(yours);
@@ -17,27 +20,24 @@ export default function AttackLesson() {
   };
 
   const message = !running
-    ? `Controlas ${yours} de ${COMPUTERS} computadoras. Las oscuras son tuyas.`
+    ? t.idle(yours, COMPUTERS)
     : result.accepted === 'honest'
-      ? `Tu versión llegó a ${yours} ${yours === 1 ? 'bloque' : 'bloques'} y la otra a ${result.honest}. La red se queda con la más larga: tu trampa se descarta.`
+      ? t.honestWins(yours, result.honest)
       : result.honest
-        ? `Tu versión llegó a ${yours} bloques y la otra a ${result.honest}. Todos adoptan la tuya y el pago desaparece. Esto es un ataque del 51 %.`
-        : 'No queda nadie que te contradiga. Eso ya no es una red: es un banco, y el banco eres tú.';
+        ? t.yoursWins(yours, result.honest)
+        : t.allYours;
 
   return (
     <div className="lesson lesson--side">
-      <Stage load={load} state={state} onPick={pick} label={`Siete computadoras con su copia de la cadena. ${message}`} />
+      <Stage load={load} state={state} onPick={pick} label={t.stageLabel(message)} failed={copy[lang].stage.failed} />
       <div className="panel">
-        <h3 className="panel__title">Ahora haz trampa</h3>
-        <p>Pagaste algo y quieres borrar ese pago. Para lograrlo necesitas que tu versión de la cadena crezca más rápido que la del resto.</p>
-        <label htmlFor="tuyas">Computadoras bajo tu control: <strong>{yours}</strong></label>
+        <h3 className="panel__title">{t.heading}</h3>
+        <p>{t.intro}</p>
+        <label htmlFor="tuyas">{t.sliderLabel} <strong>{yours}</strong></label>
         <input id="tuyas" type="range" min={1} max={COMPUTERS} value={yours} onChange={(e) => take(Number(e.target.value))} />
-        <button type="button" className="press" onClick={() => setRunning(!running)}>{running ? 'Empezar de nuevo' : 'Borrar el pago'}</button>
+        <button type="button" className="press" onClick={() => setRunning(!running)}>{running ? t.restart : t.run}</button>
         <p role="status" className="verdict" data-bad={running && result.accepted === 'yours'}>{message}</p>
-        <p className="small">
-          Aquí todas tienen la misma fuerza. En la red real no cuenta el número de computadoras, sino su poder de cálculo.
-          Y ni con la mayoría podrías gastar el dinero de otra persona: te faltaría su firma.
-        </p>
+        <p className="small">{t.note}</p>
       </div>
     </div>
   );

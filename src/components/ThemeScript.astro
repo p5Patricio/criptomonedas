@@ -1,0 +1,17 @@
+<script is:inline>
+  (() => {
+    let t;
+    try { t = localStorage.getItem('theme'); } catch {}
+    if (t !== 'light' && t !== 'dark') {
+      t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    }
+    const root = document.documentElement;
+    root.dataset.theme = t;
+    const paintMeta = () => {
+      const m = document.querySelector('meta[name="theme-color"]');
+      if (m) m.setAttribute('content', root.dataset.theme === 'dark' ? '#17453a' : '#b4dcae');
+      return Boolean(m);
+    };
+    if (!paintMeta()) document.addEventListener('DOMContentLoaded', paintMeta, { once: true });
+  })();
+</script>

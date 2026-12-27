@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SceneModel, type Frame } from '../engine';
-import { box, COLORS, floor, light, matte } from '../parts';
+import { box, COLORS, floor, light, matte, themed } from '../parts';
 import { Springs } from '../springs';
 
 export interface ComboState { chain: boolean; coin: boolean }
@@ -18,7 +18,7 @@ export default class ComboScene extends SceneModel<ComboState> {
 
   constructor() {
     super();
-    const pale = matte(COLORS.block), green = matte(COLORS.mould), ink = matte(COLORS.ink), orange = matte(COLORS.seal, 0.45);
+    const pale = matte(COLORS.block), green = matte(COLORS.mould), ink = themed(matte(COLORS.ink), 'void'), orange = matte(COLORS.seal, 0.45);
     const edge = new THREE.MeshStandardMaterial({ color: '#d94f08', roughness: 0.5 });
     for (let i = 0; i < COUNT; i++) {
       const block = new THREE.Group();

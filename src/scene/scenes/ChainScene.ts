@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { blockedBy, FLAT, mouldHeights } from '@/domain/seal';
 import { SceneModel, type Frame } from '../engine';
-import { box, COLORS, floor, Label, light, matte, PinPlate, PLATE, REACH, STEP } from '../parts';
+import { box, COLORS, floor, Label, light, matte, PinPlate, PLATE, REACH, STEP, themed, untheme } from '../parts';
 import { Springs } from '../springs';
 
 export interface Link { text: string; seal: string; /** Seal its mould was made for. */ prev: string }
@@ -57,7 +57,10 @@ export default class ChainScene extends SceneModel<ChainState> {
   set(state: ChainState, instant: boolean) {
     const { links } = state;
     if (this.blocks.length !== links.length) {
-      this.blocks.forEach((b) => this.scene.remove(b.group));
+      this.blocks.forEach((b) => {
+        untheme(b.plate.pins.material as THREE.Material);
+        this.scene.remove(b.group);
+      });
       this.blocks = links.map((_, i) => new ChainBlock(i, !!state.display));
       this.blocks.forEach((b) => this.scene.add(b.group));
       this.pickable.splice(0, Infinity, ...this.blocks.map((b) => b.group));
@@ -85,7 +88,13 @@ export default class ChainScene extends SceneModel<ChainState> {
       else block.mould.set(mouldHeights(link.prev), instant);
       const next = links[i + 1];
       const loose = !!next && next.prev !== link.seal;
-      (block.plate.pins.material as THREE.MeshStandardMaterial).color.set(loose ? COLORS.ink : COLORS.seal);
+      const pinMaterial = block.plate.pins.material as THREE.MeshStandardMaterial;
+      if (loose) {
+        themed(pinMaterial, 'void');
+      } else {
+        untheme(pinMaterial);
+        pinMaterial.color.set(COLORS.seal);
+      }
     });
     this.place();
   }

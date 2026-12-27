@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { currentTheme, type Theme } from '@/theme/theme';
+import { applySceneTheme, untheme } from './parts';
 
 /**
  * One WebGL context draws every scene on the page and copies the result to each
@@ -30,12 +32,25 @@ function getRenderer() {
   renderer.domElement.addEventListener('webglcontextrestored', () => {
     // The baked light lived only on the GPU, so it has to be made again.
     environment = bakeEnvironment(renderer!);
+    applySceneTheme(currentTheme());
     stages.forEach((s) => { s.model.scene.environment = environment; s.wake(); });
   });
+  listenTheme();
   return renderer;
 }
 
 const stages = new Set<Stage<unknown>>();
+let themeListening = false;
+
+function listenTheme() {
+  if (themeListening) return;
+  themeListening = true;
+  document.addEventListener('themechange', (event) => {
+    // Redraw synchronously inside themechange so the view-transition snapshot catches the new colours.
+    applySceneTheme((event as CustomEvent<Theme>).detail);
+    for (const stage of stages) stage.onThemeChange();
+  });
+}
 
 function tick(now: number) {
   frame = 0;
@@ -76,6 +91,7 @@ export class Stage<S> {
   private readonly context: CanvasRenderingContext2D;
   private readonly cleanups: (() => void)[] = [];
   private visible = false;
+  private dirty = false;
   private turn = { yaw: 0, pitch: 0, toYaw: 0, toPitch: 0 };
   private cam: { center: THREE.Vector3; size: THREE.Vector3; direction: THREE.Vector3 } | null = null;
   private slow = 0;
@@ -93,7 +109,10 @@ export class Stage<S> {
     resize.observe(canvas);
     const seen = new IntersectionObserver(([entry]) => {
       this.visible = entry!.isIntersecting;
-      if (this.visible) this.wake();
+      if (this.visible) {
+        if (this.dirty) this.repaint();
+        this.wake();
+      }
     }, { rootMargin: '20% 0px' });
     seen.observe(canvas);
     this.cleanups.push(() => resize.disconnect(), () => seen.disconnect());
@@ -114,8 +133,29 @@ export class Stage<S> {
     }
   }
 
+  onThemeChange() {
+    if (this.visible) {
+      this.repaint();
+    } else {
+      // Clear offscreen canvases immediately so an old-theme frame can never flash on scroll.
+      this.dirty = true;
+      this.context.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    }
+  }
+
+  private repaint() {
+    if (!this.canvas.clientWidth || !this.canvas.clientHeight) return;
+    this.dirty = false;
+    if (!this.cam) {
+      this.model.step(0);
+      this.aim(0);
+    }
+    this.draw();
+  }
+
   advance(dt: number): boolean {
     if (!this.visible) return false;
+    this.dirty = false;
     const moving = this.model.step(dt);
     const cameraMoving = this.aim(dt);
     this.draw();
@@ -133,9 +173,11 @@ export class Stage<S> {
     awake.delete(this as Stage<unknown>);
     stages.delete(this as Stage<unknown>);
     this.model.scene.traverse((o) => {
+      if (o instanceof THREE.Light) untheme(o);
       if (!(o instanceof THREE.Mesh)) return;
       o.geometry.dispose();
       for (const m of [o.material].flat() as THREE.MeshStandardMaterial[]) {
+        untheme(m);
         m.map?.dispose();
         m.dispose();
       }

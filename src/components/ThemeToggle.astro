@@ -1,0 +1,49 @@
+---
+interface Props {
+  toDark: string;
+  toLight: string;
+}
+const { toDark, toLight } = Astro.props;
+---
+<button
+  type="button"
+  class="bar__theme"
+  aria-label={toDark}
+  title={toDark}
+  data-to-dark={toDark}
+  data-to-light={toLight}
+>
+  <svg class="bar__theme-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2.2" />
+    <path d="M12 3a9 9 0 0 1 0 18Z" fill="currentColor" />
+  </svg>
+</button>
+
+<script>
+  import { applyTheme, currentTheme, savedTheme, toggleTheme, type Theme } from '@/theme/theme';
+
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.bar__theme');
+
+  function sync(theme: Theme) {
+    for (const button of buttons) {
+      const label = theme === 'dark' ? button.dataset.toLight : button.dataset.toDark;
+      if (!label) continue;
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+  }
+
+  sync(currentTheme());
+  document.addEventListener('themechange', (event) => {
+    sync((event as CustomEvent<Theme>).detail);
+  });
+
+  for (const button of buttons) {
+    button.addEventListener('click', () => toggleTheme(button));
+  }
+
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (event) => {
+    if (savedTheme() !== null) return;
+    applyTheme(event.matches ? 'dark' : 'light', false);
+  });
+</script>

@@ -1,21 +1,23 @@
 import { useEffect, useMemo, useState } from 'react';
+import { copy } from '@/content';
+import type { Lang } from '@/content/lang';
 import { FLAT } from '@/domain/seal';
 import { sealOf, toHex } from '@/domain/sha256';
 import { Stage } from '@/ui/Stage';
 
 const load = () => import('@/scene/scenes/ChainScene');
-const START = 'Ana le paga 5 a Beto';
 const ALGORITHM = { name: 'ECDSA', hash: 'SHA-256' };
 const bytes = (text: string) => new TextEncoder().encode(text);
 
 interface Signed { text: string; signature: ArrayBuffer | null }
 
 /** A real key pair, made in the browser and forgotten when the page closes. */
-export default function SignatureLesson() {
-  const [text, setText] = useState(START);
+export default function SignatureLesson({ lang }: { lang: Lang }) {
+  const t = copy[lang].signature;
+  const [text, setText] = useState(t.start);
   const [keys, setKeys] = useState<CryptoKeyPair | null>(null);
   const [publicKey, setPublicKey] = useState('');
-  const [signed, setSigned] = useState<Signed>({ text: START, signature: null });
+  const [signed, setSigned] = useState<Signed>({ text: t.start, signature: null });
   const [valid, setValid] = useState(true);
 
   useEffect(() => {
@@ -25,14 +27,14 @@ export default function SignatureLesson() {
     (async () => {
       const pair = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, false, ['sign', 'verify']);
       const raw = await crypto.subtle.exportKey('raw', pair.publicKey);
-      const signature = await crypto.subtle.sign(ALGORITHM, pair.privateKey, bytes(START));
+      const signature = await crypto.subtle.sign(ALGORITHM, pair.privateKey, bytes(t.start));
       if (gone) return;
       setKeys(pair);
       setPublicKey(toHex(new Uint8Array(raw)));
-      setSigned({ text: START, signature });
+      setSigned({ text: t.start, signature });
     })().catch(console.error);
     return () => { gone = true; };
-  }, []);
+  }, [t.start]);
 
   useEffect(() => {
     let gone = false;
@@ -48,30 +50,30 @@ export default function SignatureLesson() {
 
   const state = useMemo(() => {
     const links = [
-      { text: text || 'Vacío', prev: FLAT, seal: sealOf(text) },
-      { text: 'Firma de Ana', prev: sealOf(signed.text), seal: FLAT },
+      { text: text || t.empty, prev: FLAT, seal: sealOf(text) },
+      { text: t.anaSignature, prev: sealOf(signed.text), seal: FLAT },
     ];
     return { links, focus: 1 };
-  }, [text, signed]);
+  }, [text, signed, t.empty, t.anaSignature]);
   const short = (hex: string) => `${hex.slice(0, 10)}…${hex.slice(-10)}`;
 
   return (
     <div className="lesson lesson--side lesson--sign">
-      <Stage load={load} state={state} label={`Un mensaje y la firma de Ana. ${valid ? 'Encajan.' : 'No encajan.'}`} />
+      <Stage load={load} state={state} label={t.stageLabel(valid)} failed={copy[lang].stage.failed} />
       <div className="panel">
-        <h3 className="panel__title">Firma sin enseñar la clave</h3>
-        <p>Ana tiene dos claves que nacen juntas. Con la privada firma y no se la muestra a nadie. Con la pública, cualquiera comprueba la firma, pero no puede hacer una nueva.</p>
-        <label htmlFor="mensaje">Altera el mensaje firmado</label>
+        <h3 className="panel__title">{t.heading}</h3>
+        <p>{t.intro}</p>
+        <label htmlFor="mensaje">{t.inputLabel}</label>
         <input id="mensaje" type="text" value={text} maxLength={40} autoComplete="off" spellCheck={false} onChange={(e) => setText(e.target.value)} />
         <p role="status" className="verdict" data-bad={!valid}>
-          {valid ? 'Firma válida: Ana autorizó exactamente este mensaje.' : 'Firma inválida: Ana no autorizó este mensaje. La red lo rechaza.'}
+          {valid ? t.valid : t.invalid}
         </p>
-        <p className="small">Rehacer un sello puede hacerlo cualquiera. Una firma nueva, solo quien tiene la clave privada. Al pulsar el botón actúas como Ana.</p>
-        <button type="button" className="press" disabled={valid} onClick={sign}>Volver a firmar como Ana</button>
+        <p className="small">{t.hint}</p>
+        <button type="button" className="press" disabled={valid} onClick={sign}>{t.resign}</button>
         {publicKey && signed.signature && (
           <dl className="keys">
-            <div><dt>Clave pública de Ana</dt><dd>{short(publicKey)}</dd></div>
-            <div><dt>Firma</dt><dd>{short(toHex(new Uint8Array(signed.signature)))}</dd></div>
+            <div><dt>{t.publicKeyLabel}</dt><dd>{short(publicKey)}</dd></div>
+            <div><dt>{t.signatureLabel}</dt><dd>{short(toHex(new Uint8Array(signed.signature)))}</dd></div>
           </dl>
         )}
       </div>

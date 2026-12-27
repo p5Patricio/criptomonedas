@@ -1,23 +1,45 @@
 ---
 import '@/styles/global.css';
-interface Props { title: string; description: string }
-const { title, description } = Astro.props;
+import ThemeScript from '@/components/ThemeScript.astro';
+import type { Lang } from '@/content/lang';
+import { asset, home } from '@/content/paths';
+
+interface Props {
+  lang: Lang;
+  title: string;
+  description: string;
+}
+
+const { lang, title, description } = Astro.props;
+const locale = lang === 'es' ? 'es_MX' : 'en_US';
+const alternateLocale = lang === 'es' ? 'en_US' : 'es_MX';
 const canonical = Astro.site ? new URL(Astro.url.pathname, Astro.site).href : undefined;
+const esUrl = Astro.site ? new URL(home('es'), Astro.site).href : undefined;
+const enUrl = Astro.site ? new URL(home('en'), Astro.site).href : undefined;
 ---
 <!doctype html>
-<html lang="es">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <ThemeScript />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta name="theme-color" content="#b4dcae" />
     <meta property="og:type" content="website" />
-    <meta property="og:locale" content="es_MX" />
+    <meta property="og:locale" content={locale} />
+    <meta property="og:locale:alternate" content={alternateLocale} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonical && <><link rel="canonical" href={canonical} /><meta property="og:url" content={canonical} /></>}
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {esUrl && enUrl && (
+      <>
+        <link rel="alternate" hreflang="es" href={esUrl} />
+        <link rel="alternate" hreflang="en" href={enUrl} />
+        <link rel="alternate" hreflang="x-default" href={esUrl} />
+      </>
+    )}
+    <link rel="icon" type="image/svg+xml" href={asset('/favicon.svg')} />
   </head>
   <body><slot /></body>
 </html>

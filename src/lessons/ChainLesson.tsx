@@ -1,21 +1,27 @@
 import { useMemo, useState } from 'react';
+import { copy } from '@/content';
+import type { Lang } from '@/content/lang';
 import { blockSeal, brokenLinks, buildChain, editBlock, remould } from '@/domain/chain';
 import { Stage } from '@/ui/Stage';
 
-const TEXTS = ['Ana paga 5 a Beto', 'Beto paga 2 a Caro', 'Caro paga 1 a Dani', 'Dani paga 1 a Ana'];
-const ORIGINAL = buildChain(TEXTS);
 const load = () => import('@/scene/scenes/ChainScene');
+const ORIGINALS: Record<Lang, ReturnType<typeof buildChain>> = {
+  es: buildChain(copy.es.chain.texts),
+  en: buildChain(copy.en.chain.texts),
+};
 
-export default function ChainLesson() {
-  const [chain, setChain] = useState(ORIGINAL);
+export default function ChainLesson({ lang }: { lang: Lang }) {
+  const t = copy[lang].chain;
+  const original = ORIGINALS[lang];
+  const [chain, setChain] = useState(original);
   const [focus, setFocus] = useState(1);
   const broken = brokenLinks(chain);
-  const edited = chain.some((b, i) => b.text !== TEXTS[i]);
-  const rebuilt = chain.filter((b, i) => b.prev !== ORIGINAL[i]!.prev).length;
+  const edited = chain.some((b, i) => b.text !== t.texts[i]);
+  const rebuilt = chain.filter((b, i) => b.prev !== original[i]!.prev).length;
   const state = useMemo(() => ({
-    links: chain.map((b) => ({ text: b.text || 'Vacío', prev: b.prev, seal: blockSeal(b) })),
+    links: chain.map((b) => ({ text: b.text || t.empty, prev: b.prev, seal: blockSeal(b) })),
     focus,
-  }), [chain, focus]);
+  }), [chain, focus, t.empty]);
 
   const edit = (i: number, text: string) => {
     setChain(editBlock(chain, i, text));
@@ -27,29 +33,29 @@ export default function ChainLesson() {
   };
 
   const message = broken.length
-    ? `El bloque ${broken[0]! + 1} ya no encaja: su molde copia el sello que el bloque ${broken[0]!} tenía antes.`
+    ? t.broken(broken[0]! + 1, broken[0]!)
     : edited && rebuilt
-      ? `La cadena vuelve a encajar, pero tuviste que rehacer ${rebuilt === 1 ? 'el bloque siguiente' : `los ${rebuilt} bloques siguientes`}. Quien tenga una copia de la original notará que los sellos son otros.`
+      ? t.rebuilt(rebuilt)
       : edited
-        ? 'Cambiaste el último bloque. Todavía no tiene otro encima, así que nada lo delata dentro de tu copia.'
-        : 'Todo encaja. Cambia un pago y mira la unión de su derecha.';
+        ? t.editedLast
+        : t.intact;
 
   return (
     <div className="lesson lesson--chain">
       <Stage load={load} state={state} onPick={(i) => { setFocus(i); document.getElementById(`pago-${i}`)?.focus({ preventScroll: true }); }}
-        label={`Cadena de cuatro bloques. ${message}`} />
+        label={t.stageLabel(message)} failed={copy[lang].stage.failed} />
       <p className="verdict" role="status" data-bad={broken.length > 0}>{message}</p>
       <ol className="chain-fields">
         {chain.map((block, i) => (
           <li key={i} data-broken={broken.includes(i)}>
-            <label htmlFor={`pago-${i}`}>Bloque {i + 1}</label>
+            <label htmlFor={`pago-${i}`}>{t.blockLabel(i + 1)}</label>
             <input id={`pago-${i}`} type="text" value={block.text} maxLength={40} autoComplete="off" spellCheck={false}
               onFocus={() => setFocus(Math.min(i + 1, chain.length - 1))} onChange={(e) => edit(i, e.target.value)} />
-            {broken.includes(i) && <button type="button" className="press" onClick={() => fix(i)}>Rehacer el molde</button>}
+            {broken.includes(i) && <button type="button" className="press" onClick={() => fix(i)}>{t.remould}</button>}
           </li>
         ))}
       </ol>
-      <button type="button" className="quiet" disabled={!edited && !rebuilt} onClick={() => setChain(ORIGINAL)}>Volver a la cadena original</button>
+      <button type="button" className="quiet" disabled={!edited && !rebuilt} onClick={() => setChain(original)}>{t.reset}</button>
     </div>
   );
 }

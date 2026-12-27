@@ -1,19 +1,26 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { copy } from '@/content';
+import type { Lang } from '@/content/lang';
 import { expectedAttempts, mine } from '@/domain/mining';
 import { flatPins } from '@/domain/seal';
 import { sealOf } from '@/domain/sha256';
 import { Stage } from '@/ui/Stage';
 
-const TEXT = 'Ana paga 5 a Beto';
 const load = () => import('@/scene/scenes/SealScene');
-const number = new Intl.NumberFormat('es-MX');
+const NUMBER: Record<Lang, Intl.NumberFormat> = {
+  es: new Intl.NumberFormat('es-MX'),
+  en: new Intl.NumberFormat('en-US'),
+};
 /** Attempts per second: slow enough to watch when it is easy, fast when it is hard. */
 const PACE = [0, 9, 90, 1500, 24_000, 200_000];
 
-export default function MiningLesson() {
+export default function MiningLesson({ lang }: { lang: Lang }) {
+  const t = copy[lang].mining;
+  const number = NUMBER[lang];
+  const text = t.text;
   const [difficulty, setDifficulty] = useState(2);
   const [run, setRun] = useState<{ seal: string; nonce: number; tries: number; status: 'idle' | 'searching' | 'found' }>(
-    { seal: sealOf(`${TEXT}\n0`), nonce: 0, tries: 0, status: 'idle' });
+    () => ({ seal: sealOf(`${text}\n0`), nonce: 0, tries: 0, status: 'idle' }));
   const frame = useRef(0);
   /** Each search starts somewhere new, so repeating it never gives the same answer. */
   const origin = useRef(0);
@@ -40,7 +47,7 @@ export default function MiningLesson() {
       let last = null;
       while (owed >= 1 && performance.now() < until) {
         const batch = Math.min(100, Math.floor(owed));
-        last = mine(TEXT, difficulty, origin.current + tries, batch);
+        last = mine(text, difficulty, origin.current + tries, batch);
         tries = last.nonce - origin.current + 1;
         owed -= batch;
         if (last.found) break;
@@ -66,29 +73,24 @@ export default function MiningLesson() {
   const { seal, nonce, tries, status } = run;
   const searching = status === 'searching';
   const state = useMemo(() => ({ seal, required: difficulty, searching }), [seal, difficulty, searching]);
-  const goal = difficulty === 1 ? 'la primera clavija' : `las primeras ${difficulty} clavijas`;
 
   return (
     <div className="lesson lesson--side">
-      <Stage load={load} state={state}
-        label={`Sello del bloque con ${flatPins(seal)} clavijas planas al inicio. Se necesitan ${difficulty}.`} />
+      <Stage load={load} state={state} label={t.stageLabel(flatPins(seal), difficulty)} failed={copy[lang].stage.failed} />
       <div className="panel">
-        <p>
-          Regla: el bloque solo entra si su sello empieza con {goal} a ras. No se puede calcular qué número lo logra.
-          Hay que probar uno, mirar el sello y volver a probar.
-        </p>
-        <p className="attempt"><span>{TEXT}</span> <strong>{nonce}</strong></p>
-        <p className="small">El número en naranja es el nonce: lo único que cambia. Las clavijas verdes todavía no cumplen; las blancas, sí.</p>
-        <label htmlFor="dificultad">Clavijas que deben quedar a ras: <strong>{difficulty}</strong></label>
+        <p>{t.rule(difficulty)}</p>
+        <p className="attempt"><span>{text}</span> <strong>{nonce}</strong></p>
+        <p className="small">{t.nonceHint}</p>
+        <label htmlFor="dificultad">{t.difficultyLabel} <strong>{difficulty}</strong></label>
         <input id="dificultad" type="range" min={1} max={5} value={difficulty} onChange={(e) => choose(Number(e.target.value))} />
-        <p className="small">En promedio, {number.format(expectedAttempts(difficulty))} intentos. Cada clavija más multiplica el trabajo por 16.</p>
+        <p className="small">{t.average(number.format(expectedAttempts(difficulty)))}</p>
         <button type="button" className="press" onClick={searching ? stop : start}>
-          {searching ? 'Detener' : status === 'found' ? 'Buscar otro sello' : 'Buscar un sello válido'}
+          {searching ? t.stop : status === 'found' ? t.again : t.start}
         </button>
-        <p className="tally"><strong>{number.format(tries)}</strong> {tries === 1 ? 'intento' : 'intentos'}</p>
+        <p className="tally"><strong>{number.format(tries)}</strong> {t.triesUnit(tries)}</p>
         <p role="status" className="tally__note">
-          {status === 'found' && `Encontrado en ${number.format(tries)} ${tries === 1 ? 'intento' : 'intentos'}. Comprobarlo, en cambio, toma un solo intento: esa diferencia protege la cadena.`}
-          {searching && 'Probando números…'}
+          {status === 'found' && t.found(tries, number.format(tries))}
+          {searching && t.searching}
         </p>
       </div>
     </div>

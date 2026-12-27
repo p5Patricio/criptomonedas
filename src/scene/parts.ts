@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { PIN_MAX, PINS, pinHeights } from '@/domain/seal';
+import { currentTheme, type Theme } from '@/theme/theme';
 import { Springs } from './springs';
 
 export const COLORS = {
@@ -10,6 +11,62 @@ export const COLORS = {
   mould: '#2f8f6b',
   ground: '#b4dcae',
 };
+
+export type ThemeRole = 'void';
+
+const SCENE_THEME: Record<Theme, {
+  void: string;
+  hemiGround: string;
+  shadow: string;
+  shadowOpacity: (base: number) => number;
+}> = {
+  light: {
+    void: COLORS.ink,
+    hemiGround: '#7fb58a',
+    shadow: COLORS.ink,
+    shadowOpacity: (base) => base,
+  },
+  dark: {
+    void: '#04120e',
+    hemiGround: '#2c6a57',
+    shadow: '#000000',
+    shadowOpacity: (base) => 0.42 + (base - 0.2),
+  },
+};
+
+type ThemeEntry =
+  | { kind: 'material'; target: THREE.MeshStandardMaterial; role: ThemeRole }
+  | { kind: 'shadow'; target: THREE.ShadowMaterial; baseOpacity: number }
+  | { kind: 'hemi'; target: THREE.HemisphereLight };
+
+const themedEntries = new Map<THREE.Material | THREE.Object3D, ThemeEntry>();
+
+function paintEntry(entry: ThemeEntry, theme: Theme) {
+  const palette = SCENE_THEME[theme];
+  if (entry.kind === 'material') {
+    entry.target.color.set(palette[entry.role]);
+  } else if (entry.kind === 'shadow') {
+    entry.target.color.set(palette.shadow);
+    entry.target.opacity = palette.shadowOpacity(entry.baseOpacity);
+  } else {
+    entry.target.groundColor.set(palette.hemiGround);
+  }
+}
+
+export function themed<T extends THREE.MeshStandardMaterial>(material: T, role: ThemeRole): T {
+  const entry: ThemeEntry = { kind: 'material', target: material, role };
+  themedEntries.set(material, entry);
+  paintEntry(entry, currentTheme());
+  return material;
+}
+
+export function untheme(target: THREE.Material | THREE.Object3D) {
+  themedEntries.delete(target);
+}
+
+export function applySceneTheme(theme: Theme) {
+  for (const entry of themedEntries.values()) paintEntry(entry, theme);
+}
 
 /** Pin pitch, and how far one digit moves a pin. */
 export const CELL = 0.25;
@@ -26,7 +83,7 @@ export function box(w: number, h: number, d: number, material: THREE.Material, r
   return mesh;
 }
 
-export function light(scene: THREE.Scene, reach: number, sky = '#ffffff', floor: string = '#7fb58a') {
+export function light(scene: THREE.Scene, reach: number, sky = '#ffffff', floor?: string) {
   const sun = new THREE.DirectionalLight('#fff4e2', 2.25);
   sun.position.set(-reach * 0.6, reach * 1.5, reach * 1.1);
   sun.castShadow = true;
@@ -34,12 +91,19 @@ export function light(scene: THREE.Scene, reach: number, sky = '#ffffff', floor:
   sun.shadow.bias = -0.0004;
   sun.shadow.normalBias = 0.02;
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 0.1, far: reach * 5 });
-  scene.add(sun, sun.target, new THREE.HemisphereLight(sky, floor, 0.7));
+  const theme = currentTheme();
+  const hemi = new THREE.HemisphereLight(sky, floor ?? SCENE_THEME[theme].hemiGround, 0.7);
+  if (!floor) themedEntries.set(hemi, { kind: 'hemi', target: hemi });
+  scene.add(sun, sun.target, hemi);
   return sun;
 }
 
 export function floor(scene: THREE.Scene, y: number, opacity = 0.2) {
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), new THREE.ShadowMaterial({ color: COLORS.ink, opacity }));
+  const material = new THREE.ShadowMaterial({ color: COLORS.ink, opacity });
+  const entry: ThemeEntry = { kind: 'shadow', target: material, baseOpacity: opacity };
+  themedEntries.set(material, entry);
+  paintEntry(entry, currentTheme());
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(160, 160), material);
   mesh.rotation.x = -Math.PI / 2;
   mesh.position.y = y;
   mesh.receiveShadow = true;

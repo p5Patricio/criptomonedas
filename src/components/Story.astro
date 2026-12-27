@@ -1,0 +1,212 @@
+---
+import Page from '@/layouts/Page.astro';
+import LanguageSwitch from '@/components/LanguageSwitch.astro';
+import SealMark from '@/components/SealMark.astro';
+import ThemeToggle from '@/components/ThemeToggle.astro';
+import HeroLesson from '@/lessons/HeroLesson';
+import ChainLesson from '@/lessons/ChainLesson';
+import MiningLesson from '@/lessons/MiningLesson';
+import AnatomyLesson from '@/lessons/AnatomyLesson';
+import PaymentLesson from '@/lessons/PaymentLesson';
+import SignatureLesson from '@/lessons/SignatureLesson';
+import ForkLesson from '@/lessons/ForkLesson';
+import AttackLesson from '@/lessons/AttackLesson';
+import ComboLesson from '@/lessons/ComboLesson';
+import HistoryLesson from '@/lessons/HistoryLesson';
+import SatoshiLesson from '@/lessons/SatoshiLesson';
+import { copy } from '@/content';
+import type { Lang } from '@/content/lang';
+import { asset } from '@/content/paths';
+import { SOURCES } from '@/content/sources';
+import { Cites } from '@/ui/Cites';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const t = copy[lang];
+const AGENCY = 'https://www.symmetricalcode.com/';
+---
+<Page lang={lang} title={t.meta.title} description={t.meta.description}>
+  <a class="skip" href="#contenido">{t.meta.skip}</a>
+  <header class="bar">
+    <a class="bar__home" href="#contenido">{t.nav.home}</a>
+    <nav id="menu" popover aria-label={t.nav.chapters}>
+      <ul>{t.nav.items.map((item) => <li><a href={`#${item.id}`}>{item.label}</a></li>)}</ul>
+    </nav>
+    <div class="bar__tools">
+      <LanguageSwitch lang={lang} />
+      <ThemeToggle toDark={t.nav.toDark} toLight={t.nav.toLight} />
+      <button class="bar__menu" type="button" popovertarget="menu">{t.nav.chapters}</button>
+    </div>
+  </header>
+
+  <script>
+    // In-page links do not dismiss a popover by themselves.
+    const menu = document.getElementById('menu')!;
+    menu.addEventListener('click', (e) => { if ((e.target as Element).closest('a') && menu.matches(':popover-open')) menu.hidePopover(); });
+  </script>
+
+  <main id="contenido" tabindex="-1">
+    <HeroLesson lang={lang} client:load />
+
+    <section class="chapter" id="cadena" aria-labelledby="t-cadena">
+      <div class="chapter__head">
+        <h2 id="t-cadena">{t.chain.heading}</h2>
+        <p>{t.chain.intro}</p>
+      </div>
+      <ChainLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
+    </section>
+
+    <section class="chapter" id="mineria" aria-labelledby="t-mineria">
+      <div class="chapter__head">
+        <h2 id="t-mineria">{t.mining.heading}</h2>
+        <p>{t.mining.intro}</p>
+      </div>
+      <MiningLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
+      <div class="notes">
+        {t.mining.notes.map((n) => (
+          <div>
+            <h3>{n.title}</h3>
+            <p>{n.text} <Cites ids={n.cite} lang={lang} /></p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="chapter" id="bloque" aria-labelledby="t-bloque">
+      <div class="chapter__head">
+        <h2 id="t-bloque">{t.anatomy.heading}</h2>
+        <p>{t.anatomy.intro} <Cites ids={t.anatomy.cite} lang={lang} /></p>
+      </div>
+      <AnatomyLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
+    </section>
+
+    <section class="chapter" id="red" aria-labelledby="t-red">
+      <div class="chapter__head">
+        <h2 id="t-red">{t.signature.chapterHeading}</h2>
+        <p>{t.signature.chapterIntro}</p>
+      </div>
+      <SignatureLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
+      <PaymentLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
+      <AttackLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
+    </section>
+
+    <section class="chapter" id="reglas" aria-labelledby="t-reglas">
+      <div class="chapter__head">
+        <h2 id="t-reglas">{t.rules.heading}</h2>
+        <p>{t.rules.intro}</p>
+      </div>
+      <ForkLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
+      <div class="notes">
+        {t.rules.notes.map((n) => (
+          <div>
+            <h3>{n.title}</h3>
+            <p>{n.text} <Cites ids={n.cite} lang={lang} /></p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="chapter" id="diferencia" aria-labelledby="t-diferencia">
+      <div class="chapter__head">
+        <h2 id="t-diferencia">{t.combo.heading}</h2>
+        <p>{t.combo.intro}</p>
+      </div>
+      <ComboLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
+      <div class="notes">
+        {t.combo.notes.map((n) => (
+          <div>
+            <h3>{n.title}</h3>
+            <p>{n.text}</p>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="chapter chapter--history" id="historia" aria-labelledby="t-historia">
+      <div class="chapter__head">
+        <h2 id="t-historia">{t.history.heading}</h2>
+        <p>{t.history.intro}</p>
+      </div>
+      <HistoryLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
+    </section>
+
+    <section class="chapter" id="personas" aria-labelledby="t-personas">
+      <div class="chapter__head">
+        <h2 id="t-personas">{t.people.heading}</h2>
+        <p>{t.people.intro}</p>
+      </div>
+      <ul class="people">
+        {t.people.items.map((p) => (
+          <li>
+            <SealMark text={p.name} />
+            <div>
+              <h3>{p.name}</h3>
+              <p class="people__piece">{p.piece}</p>
+              <p>{p.text} <Cites ids={p.cite} lang={lang} /></p>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section class="dark" id="satoshi" aria-labelledby="t-satoshi">
+      <div class="chapter__head">
+        <h2 id="t-satoshi">{t.satoshi.heading}</h2>
+        <p>{t.satoshi.intro}</p>
+      </div>
+      <SatoshiLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
+      <div class="suspects">
+        <h3>{t.suspects.heading}</h3>
+        <p>{t.suspects.intro}</p>
+        <dl>
+          {t.suspects.items.map((s) => (
+            <div>
+              <dt>{s.name}</dt>
+              <dd>{s.text} <Cites ids={s.cite} lang={lang} /></dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <section class="chapter chapter--limits" aria-labelledby="t-limites">
+      <div class="chapter__head">
+        <h2 id="t-limites">{t.limits.heading}</h2>
+        <p>{t.limits.intro}</p>
+      </div>
+      <ul class="limits">
+        {t.limits.items.map((item) => (
+          <li>
+            <h3>{item.title}</h3>
+            <p>{item.text} <Cites ids={item.cite} lang={lang} /></p>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="foot__agency">
+      <img src={asset('/symmetrical-code.svg')} alt="" width="72" height="72" loading="lazy" />
+      <h2>{t.footer.heading}</h2>
+      <p>{t.footer.text}</p>
+      <a class="press" href={AGENCY}>{t.footer.cta}</a>
+    </div>
+    <section class="sources" id="fuentes" aria-labelledby="t-fuentes">
+      <h2 id="t-fuentes">{t.sources.heading}</h2>
+      <p>{t.sources.intro}</p>
+      <ol>
+        {SOURCES.map((s) => (
+          <li id={`fuente-${s.id}`} tabindex="-1">
+            <a href={s.href} rel="noopener" lang={lang === 'es' ? 'en' : undefined}>{s.title}</a>
+            {' '}
+            <span>{s.backs[lang]}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  </footer>
+</Page>

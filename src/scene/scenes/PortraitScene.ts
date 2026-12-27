@@ -4,13 +4,14 @@ import { SceneModel, type Frame } from '../engine';
 import { Springs } from '../springs';
 
 export type Relief = 'figure' | 'headline' | 'spelling' | 'hours' | 'coins' | 'silence';
+export interface PortraitState { relief: Relief; date: string[] }
 
 const W = 56, H = 40, N = W * H;
 const CELL = 0.1;
 const RISE = 0.95;
 
 /** Each relief is a small grey picture: brighter means a taller pin. */
-const DRAW: Record<Relief, (c: CanvasRenderingContext2D) => void> = {
+const DRAW: Record<Relief, (c: CanvasRenderingContext2D, date: string[]) => void> = {
   figure(c) {
     // Head and shoulders, with nothing where the face should be.
     for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
@@ -25,7 +26,7 @@ const DRAW: Record<Relief, (c: CanvasRenderingContext2D) => void> = {
       c.fillRect(x, y, 1, 1);
     }
   },
-  headline(c) { write(c, ['3 ENE', '2009'], 17); },
+  headline(c, date) { write(c, date, 17); },
   spelling(c) { write(c, ['colour'], 15); c.fillRect(37, 31, 7, 2); },
   hours(c) {
     // Shape only: busy, then almost nothing from 5 to 11 GMT, then busy again.
@@ -56,7 +57,7 @@ function write(c: CanvasRenderingContext2D, lines: string[], size: number) {
 }
 
 /** A wall of 2,240 pins that can take any shape except a face. */
-export default class PortraitScene extends SceneModel<{ relief: Relief }> {
+export default class PortraitScene extends SceneModel<PortraitState> {
   private readonly pins: THREE.InstancedMesh;
   private readonly height = new Springs(N, 70, 13);
   private readonly press = new Springs(N, 120, 16);
@@ -86,7 +87,7 @@ export default class PortraitScene extends SceneModel<{ relief: Relief }> {
     this.scene.add(sun, new THREE.HemisphereLight('#bfe8d2', '#0c2a22', 0.35));
   }
 
-  set({ relief }: { relief: Relief }, instant: boolean) {
+  set({ relief, date }: PortraitState, instant: boolean) {
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
@@ -94,7 +95,7 @@ export default class PortraitScene extends SceneModel<{ relief: Relief }> {
     c.fillStyle = '#000';
     c.fillRect(0, 0, W, H);
     c.fillStyle = '#fff';
-    DRAW[relief](c);
+    DRAW[relief](c, date);
     const { data } = c.getImageData(0, 0, W, H);
     for (let i = 0; i < N; i++) {
       const x = i % W, y = Math.floor(i / W);

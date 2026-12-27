@@ -1,0 +1,35 @@
+---
+import { copy } from '@/content';
+import type { Lang } from '@/content/lang';
+import { home } from '@/content/paths';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const other: Lang = lang === 'es' ? 'en' : 'es';
+const t = copy[lang].nav;
+---
+<a class="bar__lang" href={home(other)} lang={other} hreflang={other}>
+  <span class="bar__lang-full" aria-hidden="true">{t.switchLabel}</span><span class="bar__lang-short" aria-hidden="true">{other.toUpperCase()}</span><span class="sr">{t.switchAria}</span>
+</a>
+
+<script>
+  const link = document.querySelector<HTMLAnchorElement>('a.bar__lang');
+  if (link) {
+    const base = link.getAttribute('href') ?? link.href;
+    link.addEventListener('click', () => {
+      let hash = location.hash;
+      if (!hash || hash === '#') {
+        const cutoff = window.innerHeight * 0.4;
+        let current = '';
+        for (const section of document.querySelectorAll<HTMLElement>('section[id]')) {
+          if (section.getBoundingClientRect().top <= cutoff) current = section.id;
+        }
+        if (current) hash = `#${current}`;
+      }
+      link.setAttribute('href', hash && hash !== '#' ? `${base}${hash}` : base);
+    });
+  }
+</script>

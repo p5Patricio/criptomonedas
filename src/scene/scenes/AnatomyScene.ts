@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SceneModel, type Frame } from '../engine';
-import { box, COLORS, floor, Label, light, matte, PinPlate, PLATE } from '../parts';
+import { box, COLORS, floor, Label, light, matte, PinPlate, PLATE, themed } from '../parts';
 import { Springs } from '../springs';
 
 export interface AnatomyState { part: number; seal: string; nonce: number }
@@ -22,6 +22,7 @@ export default class AnatomyScene extends SceneModel<AnatomyState> {
     const pale = matte(COLORS.block);
     const green = matte(COLORS.mould);
     const ink = matte(COLORS.ink);
+    const dark = themed(matte(COLORS.ink), 'void');
     const orange = matte(COLORS.seal, 0.5);
     /** Every part is a slab that faces +x; `build` works on its face, with +z outwards. */
     const add = (build: (face: THREE.Group) => void) => {
@@ -82,7 +83,7 @@ export default class AnatomyScene extends SceneModel<AnatomyState> {
         mark.rotation.z = -(h / 6) * Math.PI;
         face.add(mark);
       }
-      hand((6 + 15 / 60) / 12, 0.55, 0.13, ink, 0.18);
+      hand((6 + 15 / 60) / 12, 0.55, 0.13, dark, 0.18);
       hand(15 / 60, 0.8, 0.09, orange, 0.24);
     });
     // Difficulty: the level the seal must stay under.
@@ -93,7 +94,7 @@ export default class AnatomyScene extends SceneModel<AnatomyState> {
         bar.position.set((i - 3.5) * 0.235, -0.78 + (low ? 0.07 : 0.75), 0.08);
         face.add(bar);
       }
-      const limit = box(0.72, 0.06, 0.3, ink, 0.02);
+      const limit = box(0.72, 0.06, 0.3, dark, 0.02);
       limit.position.set(-0.59, -0.5, 0.12);
       face.add(limit);
     });
