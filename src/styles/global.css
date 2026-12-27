@@ -87,7 +87,9 @@ body {
 h1, h2, h3, p, ul, ol, dl, dd { margin: 0; padding: 0; }
 ul, ol { list-style: none; }
 h1, h2 { font-family: var(--display); text-wrap: balance; }
-h1 { font-weight: 800; font-size: clamp(2.7rem, 7.1vw, 7.4rem); line-height: 0.98; letter-spacing: -0.045em; }
+/* One long word per language: --title-em is its width in ems, so it fills the line and never breaks. */
+h1 { --title-em: 9.6; font-weight: 800; font-size: min((100vw - 2 * var(--pad) - 1rem) / var(--title-em), 9rem); white-space: nowrap; line-height: 0.98; letter-spacing: -0.045em; }
+h1:lang(en) { --title-em: 10.8; }
 h2 { font-weight: 700; font-size: clamp(1.65rem, 3.3vw, 3.3rem); line-height: 1.08; letter-spacing: -0.035em; }
 h3 { font-weight: 750; font-size: 1.35rem; line-height: 1.2; text-wrap: balance; }
 p { text-wrap: pretty; max-inline-size: 62ch; }
@@ -177,9 +179,11 @@ astro-island { display: contents; }
 .hero__try input { font-size: 1.3rem; }
 .hero__count { min-block-size: 1.6em; }
 @media (min-width: 60rem) {
-  .hero { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); grid-template-rows: 1fr auto; min-block-size: min(calc(100svh - var(--bar)), 58rem); padding-block: 0 clamp(2rem, 6vh, 5rem); gap: 2rem 0; }
-  .hero__text { padding-block-start: 3vh; }
-  .hero__stage { grid-area: 1 / 2 / 3 / 3; block-size: auto; margin-inline: 0 calc(var(--pad) * -0.6); }
+  .hero { grid-template-columns: minmax(0, 6fr) minmax(0, 7fr); grid-template-rows: auto 1fr auto; min-block-size: min(calc(100svh - var(--bar)), 58rem); padding-block: 0 clamp(2rem, 6vh, 5rem); gap: 2rem 0; }
+  .hero__text { display: contents; }
+  .hero__text h1 { grid-area: 1 / 1 / 2 / 3; padding-block-start: 1.5vh; }
+  .hero__text .lead { align-self: end; }
+  .hero__stage { grid-area: 2 / 2 / 4 / 3; block-size: auto; margin-inline: 0 calc(var(--pad) * -0.6); }
 }
 
 /* Chapters */

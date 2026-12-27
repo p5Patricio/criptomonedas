@@ -1,4 +1,4 @@
-# Nadie al mando
+# Criptomonedas
 
 An interactive 3D page, in Spanish and English, about the history and inner workings of cryptocurrencies. By Symmetrical Code.
 
@@ -18,6 +18,8 @@ Set `SITE_URL` when building to get canonical and Open Graph links, and `BASE_PA
 ## Publish
 
 `.github/workflows/pages.yml` tests and builds every push. It publishes to GitHub Pages once Pages is on: repository Settings, Pages, Source: GitHub Actions. The address and sub-path come from GitHub, so a custom domain needs no change here.
+
+Reserved for later, not configured yet: `criptomonedas.symmetricalcode.com`.
 
 ## Where things live
 

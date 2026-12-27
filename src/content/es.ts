@@ -3,12 +3,12 @@ import type { Relief } from '../scene/scenes/PortraitScene';
 
 export const es = {
   meta: {
-    title: 'Nadie al mando: cómo funcionan las criptomonedas',
+    title: 'Criptomonedas: su historia y cómo funcionan',
     description: 'Rompe una cadena de bloques, mina un sello real y sigue la pista de Satoshi Nakamoto. Una explicación en 3D de la historia y el funcionamiento de las criptomonedas.',
     skip: 'Saltar al contenido',
   },
   nav: {
-    home: 'Nadie al mando',
+    home: 'Criptomonedas',
     chapters: 'Capítulos',
     toDark: 'Cambiar a tema oscuro',
     toLight: 'Cambiar a tema claro',
@@ -27,7 +27,7 @@ export const es = {
     ],
   },
   hero: {
-    title: 'Nadie al mando',
+    title: 'Criptomonedas',
     lead: 'Una criptomoneda es una lista de pagos que miles de computadoras guardan igual, sin un banco que la dirija. Se sostiene gracias a esta pieza: un sello, llamado hash, que cambia entero si tocas una sola letra.',
     start: 'Ana le paga 5 a Beto',
     stageLabel: (seal: string) => `Bloque con un sello de 64 clavijas. Cada clavija es tan alta como su dígito. Sello actual: ${seal}.`,

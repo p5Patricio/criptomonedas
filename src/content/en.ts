@@ -2,12 +2,12 @@ import type { Copy } from './es';
 
 export const en: Copy = {
   meta: {
-    title: 'Nobody in charge: how cryptocurrencies work',
+    title: 'Cryptocurrencies: their history and how they work',
     description: 'Break a blockchain, mine a real seal, and follow the trail of Satoshi Nakamoto. A 3D guide to the history and mechanics of cryptocurrencies.',
     skip: 'Skip to content',
   },
   nav: {
-    home: 'Nobody in charge',
+    home: 'Cryptocurrencies',
     chapters: 'Chapters',
     toDark: 'Switch to dark theme',
     toLight: 'Switch to light theme',
@@ -26,7 +26,7 @@ export const en: Copy = {
     ],
   },
   hero: {
-    title: 'Nobody in charge',
+    title: 'Cryptocurrencies',
     lead: 'A cryptocurrency is a list of payments that thousands of computers keep in sync, with no bank running it. It rests on this piece: a seal, called a hash, that changes completely if you change a single letter.',
     start: 'Ana pays Beto 5',
     stageLabel: (seal) => `Block with a 64-pin seal. Each pin is as tall as its digit. Current seal: ${seal}.`,
