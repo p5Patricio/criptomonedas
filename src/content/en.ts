@@ -54,8 +54,8 @@ export const en: Copy = {
     intro: 'If recasting molds were free, anyone could rewrite history. Bitcoin requires the seal to pass a hard rule. Searching for it is called mining, or proof of work, and your computer does it here for real.',
     text: 'Ana pays Beto 5',
     stageLabel: (flat, required) => `Block seal with ${flat} flat ${flat === 1 ? 'pin' : 'pins'} at the start. ${required} needed.`,
-    rule: (difficulty) => `Rule: the block only gets in if ${difficulty === 1 ? 'the first pin of its seal sits' : `the first ${difficulty} pins of its seal sit`} flush. You cannot compute which number works. You have to try one, check the seal, and try again.`,
-    nonceHint: 'The orange number is the nonce, the only thing that changes. Green pins do not meet the rule yet; white ones do.',
+    rule: (difficulty) => `Rule: the first ${difficulty === 1 ? 'pin' : `${difficulty} pins`} must sit flush. Nobody can work out which number does it: you have to try one after another.`,
+    nonceHint: 'The highlighted number is the nonce, the only thing that changes. Green pins do not meet the rule yet; silver ones do.',
     difficultyLabel: 'Pins that must sit flush:',
     average: (formatted) => `On average, ${formatted} tries. Each extra pin multiplies the work by 16.`,
     stop: 'Stop',
@@ -104,6 +104,7 @@ export const en: Copy = {
     reset: 'Reset to original',
   },
   signature: {
+    tab: 'The signature',
     chapterHeading: 'Everyone has a copy',
     chapterIntro: 'A file copies for free, so digital money always had one problem: spending the same coins twice. Banks prevent it by keeping the ledger. Bitcoin prevents it by having everyone keep it.',
     start: 'Ana pays Beto 5',
@@ -121,6 +122,8 @@ export const en: Copy = {
     signatureLabel: 'Signature',
   },
   payment: {
+    tab: 'A payment',
+    wallet: 'Ana’s wallet',
     heading: 'Follow a payment',
     stageLabel: (title, text) => `Seven computers linked together, each with its own copy of the chain. ${title}: ${text}`,
     repeat: 'Replay payment',
@@ -134,6 +137,7 @@ export const en: Copy = {
     ],
   },
   attack: {
+    tab: 'An attack',
     heading: 'Now try to cheat',
     intro: 'You paid for something and want to erase that payment. To pull it off, your version of the chain has to grow faster than everyone else’s.',
     sliderLabel: 'Computers under your control:',
@@ -168,8 +172,10 @@ export const en: Copy = {
     ],
   },
   fork: {
-    stageLabel: (choice, text) => `A blockchain receives a new rule, shown in orange. ${choice}: ${text}`,
+    stageLabel: (choice, text) => `A blockchain receives a new rule, shown in copper. ${choice}: ${text}`,
     groupLabel: 'What happens to the new rule',
+    oldRule: 'Earlier rule',
+    newRule: 'New rule',
     outcomes: [
       {
         outcome: 'adopted',
@@ -269,6 +275,7 @@ export const en: Copy = {
     intro: 'Whoever joined the pieces signed as Satoshi Nakamoto, worked with others for about two years, and vanished. These are the clues left behind.',
     date: ['3 JAN', '2009'],
     stageLabel: (name) => `Wall of 2,240 pins forming a relief. Clue: ${name}.`,
+    tab: 'The clues',
     groupLabel: 'Clues about Satoshi',
     clues: [
       { relief: 'figure', name: 'The name', text: 'Satoshi Nakamoto claimed to be a Japanese man born in 1975. The English was flawless, and there was never a photo or a voice. It could have been one person or a group.', cite: ['satoshi'] },
@@ -309,6 +316,7 @@ export const en: Copy = {
   },
   sources: {
     heading: 'Sources',
+    open: (n) => `See all ${n} sources`,
     intro: 'The number next to each fact points here. Checked in December 2026.',
     citeLabel: (n, title) => `Source ${n}: ${title}`,
   },

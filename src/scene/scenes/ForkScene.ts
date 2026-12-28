@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { SceneModel, type Frame } from '../engine';
-import { box, COLORS, floor, light, matte } from '../parts';
+import { box, casing, copper, corners, floor, graphite, light, patina, screws, steel } from '../parts';
 import { Springs } from '../springs';
 
 export interface ForkState { outcome: 'adopted' | 'split' | 'rejected' }
@@ -13,18 +13,21 @@ const SPREAD = 1.25;
 export default class ForkScene extends SceneModel<ForkState> {
   private readonly blocks: { group: THREE.Group; x: number; side: number; n: number }[] = [];
   private readonly links: { link: THREE.Mesh; block: number }[] = [];
+  private outcome: ForkState['outcome'] = 'adopted';
   private readonly on: Springs;
   private readonly z: Springs;
 
   constructor() {
     super();
-    const pale = matte(COLORS.block), green = matte(COLORS.mould), orange = matte(COLORS.seal, 0.5);
+    const body = steel(), dark = graphite(), green = patina(), orange = copper();
     const add = (index: number, side: number, n: number) => {
       const group = new THREE.Group();
-      group.add(box(1.2, 1.2, 1.2, pale, 0.07));
+      const bolts = screws(corners(0.48, 0.48), 0.04, body, dark);
+      bolts.position.z = 0.6;
+      group.add(casing(1.2, 1.2, 1.2, 'x', body, dark, 0.2), bolts);
       if (side > 0) {
         // The new rule travels inside every block that follows it.
-        const band = box(1.23, 0.34, 1.23, orange, 0.05);
+        const band = box(1.25, 0.3, 1.25, orange, 0.02);
         group.add(band);
       }
       if (side !== 0 && n === 0) {
@@ -49,6 +52,7 @@ export default class ForkScene extends SceneModel<ForkState> {
   }
 
   set({ outcome }: ForkState, instant: boolean) {
+    this.outcome = outcome;
     this.blocks.forEach(({ side, n }, i) => {
       const exists = side === 0 || outcome === 'split' || (side > 0 ? outcome === 'adopted' || n === 0 : outcome === 'rejected');
       const apart = side !== 0 && outcome !== 'adopted' && !(outcome === 'rejected' && side < 0);
@@ -84,11 +88,18 @@ export default class ForkScene extends SceneModel<ForkState> {
     }
   }
 
-  frame(): Frame {
+  anchor(id: string) {
+    // Captions sit over the last block of each branch.
+    const i = this.blocks.findIndex((b) => b.side === (id === 'new' ? 1 : -1) && b.n === (id === 'new' && this.outcome === 'rejected' ? 0 : AFTER - 1));
+    if (this.outcome === 'adopted' ? id === 'old' : false) return null;
+    return new THREE.Vector3(this.blocks[i]!.x, 1.42, this.z.value[i]!);
+  }
+
+  frame(aspect: number): Frame {
     return {
       center: new THREE.Vector3(0, 0.5, 0),
       size: new THREE.Vector3((SHARED + AFTER - 1) * PITCH + 1.3, 1.2, SPREAD * 2 + 1.2),
-      direction: new THREE.Vector3(-0.25, 0.85, 1),
+      direction: aspect < 1.7 ? new THREE.Vector3(-1.05, 0.85, 1) : new THREE.Vector3(-0.25, 0.85, 1),
     };
   }
 }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { CAPTURE, COMPUTERS } from '@/domain/network';
 import { SceneModel, type Frame } from '../engine';
-import { box, COLORS, floor, light, matte, themed } from '../parts';
+import { box, boxes, copper, corners, floor, graphite, light, patina, screws, solid, steel } from '../parts';
 import { Springs } from '../springs';
 
 export type PaymentStep = 0 | 1 | 2 | 3 | 4;
@@ -27,10 +27,10 @@ export default class NetworkScene extends SceneModel<NetworkState> {
   private readonly noteGo = new Springs(COMPUTERS, 60, 13);
   private readonly noteUp = new Springs(COMPUTERS, 90, 16);
   private readonly noteOn = new Springs(COMPUTERS, 200, 26);
-  private readonly pale = matte(COLORS.block);
-  private readonly orange = matte(COLORS.seal, 0.5);
-  private readonly ink = themed(matte(COLORS.ink), 'void');
-  private readonly green = matte(COLORS.mould);
+  private readonly pale = steel();
+  private readonly orange = copper();
+  private readonly ink = graphite();
+  private readonly green = patina();
   private readonly wallet = new THREE.Group();
   private readonly queue: THREE.Group[] = [];
   private readonly queueOn = new Springs(COMPUTERS, 160, 22);
@@ -41,23 +41,36 @@ export default class NetworkScene extends SceneModel<NetworkState> {
 
   constructor() {
     super();
+    // Every copy of a block is one rack unit: vents, handles and a status light.
+    const unit = box(1.12, SLAB - 0.035, 1.12, this.pale, 0.014).geometry;
+    const front = 0.56;
+    const dark = new THREE.MeshStandardMaterial({ color: '#0e1413', roughness: 0.7, metalness: 0.3 });
+    const vents = boxes(Array.from({ length: 11 }, (_, v) => [0.026, 0.15, 0.012, -0.2 + v * 0.05, 0, front] as [number, number, number, number, number, number]), 0.004);
+    const grips = boxes([-1, 1].flatMap((side) => [[0.03, 0.2, 0.025, side * 0.49, 0, front + 0.05], [0.03, 0.025, 0.06, side * 0.49, 0.088, front + 0.025], [0.03, 0.025, 0.06, side * 0.49, -0.088, front + 0.025]] as [number, number, number, number, number, number][]), 0.008);
+    const lamps = boxes([[0.03, 0.03, 0.012, -0.36, 0.045, front], [0.03, 0.03, 0.012, -0.36, -0.045, front]], 0.006);
+    const lit = new THREE.MeshStandardMaterial({ color: '#0f2c22', emissive: '#6fe0ae', emissiveIntensity: 1.1 });
     for (let i = 0; i < COMPUTERS; i++) {
       const angle = (i / COMPUTERS) * Math.PI * 2 + Math.PI / 2;
       const at = new THREE.Vector3(Math.cos(angle) * RING, 0, Math.sin(angle) * RING);
-      const base = box(1.5, 0.2, 1.5, this.green, 0.06);
+      const base = box(1.44, 0.16, 1.44, this.green, 0.016);
+      const feet = screws(corners(0.64, 0.64), 0.04, this.pale, dark);
+      feet.rotation.x = -Math.PI / 2;
+      feet.position.y = 0.08;
+      base.add(feet);
       base.position.copy(at).setY(0.1);
       this.scene.add(base);
       const slabs = Array.from({ length: MAX }, () => {
-        const slab = box(1.05, SLAB - 0.04, 1.05, this.pale, 0.06);
+        const slab = solid(unit, this.pale);
+        slab.add(solid(vents, dark), solid(grips, this.pale), solid(lamps, lit));
         slab.position.copy(at);
         this.scene.add(slab);
         return slab;
       });
-      const note = box(0.62, 0.16, 0.62, this.orange, 0.04);
+      const note = box(0.66, 0.1, 0.66, this.orange, 0.014);
       this.scene.add(note);
       const queue = new THREE.Group();
       for (let q = 0; q < 2; q++) {
-        const other = box(0.62, 0.16, 0.62, this.green, 0.04);
+        const other = box(0.66, 0.1, 0.66, this.green, 0.014);
         other.position.y = q * 0.24;
         queue.add(other);
       }
@@ -71,17 +84,19 @@ export default class NetworkScene extends SceneModel<NetworkState> {
       // Every computer talks to every other one: there is no middle.
       for (let j = 0; j < i; j++) {
         const other = this.towers[j]!.at;
-        const wire = new THREE.Mesh(new THREE.BoxGeometry(at.distanceTo(other), 0.025, 0.05), this.green);
-        wire.position.copy(at).lerp(other, 0.5).setY(0.02);
-        wire.rotation.y = -Math.atan2(other.z - at.z, other.x - at.x);
-        this.scene.add(wire);
+        const middle = at.clone().lerp(other, 0.5).multiplyScalar(0.94).setY(0.03);
+        const path = new THREE.QuadraticBezierCurve3(at.clone().setY(0.05), middle, other.clone().setY(0.05));
+        this.scene.add(solid(new THREE.TubeGeometry(path, 24, 0.022, 8), this.ink));
       }
     }
-    const purse = box(1, 0.34, 0.72, this.ink, 0.1);
-    purse.position.y = 0.17;
-    const clasp = box(0.26, 0.2, 0.12, this.orange, 0.04);
-    clasp.position.set(0, 0.26, 0.38);
-    this.wallet.add(purse, clasp);
+    // A hardware wallet: a small sealed device with a screen and two buttons.
+    const device = box(1.25, 0.2, 0.62, this.ink, 0.06);
+    device.position.y = 0.12;
+    const screen = solid(boxes([[0.62, 0.012, 0.36, -0.16, 0.222, 0]], 0.004), dark);
+    const text = solid(boxes([[0.4, 0.006, 0.03, -0.2, 0.23, -0.07], [0.3, 0.006, 0.03, -0.25, 0.23, 0.02]], 0.001), lit);
+    const keys = solid(new THREE.CylinderGeometry(0.085, 0.09, 0.05, 36).translate(0.4, 0.235, 0), this.orange);
+    const strap = solid(new THREE.TorusGeometry(0.07, 0.02, 12, 36).rotateX(Math.PI / 2).translate(-0.68, 0.12, 0), this.pale);
+    this.wallet.add(device, screen, text, keys, strap);
     // Outside the ring: a wallet is one more participant, not the centre.
     this.wallet.position.set(2.1, 0, RING + 1);
     this.scene.add(this.wallet);
@@ -180,10 +195,15 @@ export default class NetworkScene extends SceneModel<NetworkState> {
     });
   }
 
+  anchor(id: string) {
+    if (id !== 'wallet' || this.mode !== 'payment') return null;
+    return this.wallet.position.clone().add(new THREE.Vector3(1.75, 0.3, 0));
+  }
+
   frame(aspect: number): Frame {
     return {
       center: new THREE.Vector3(0, 0.95, this.mode === 'payment' ? 0.4 : 0),
-      size: new THREE.Vector3(RING * 2 + 1.5, this.mode === 'attack' ? 3.4 : 2.6, RING * 2 + (this.mode === 'payment' ? 2 : 1.2)),
+      size: new THREE.Vector3(RING * 2 + 0.6, this.mode === 'attack' ? 3.4 : 2.6, RING * 2 + (this.mode === 'payment' ? 1 : 0.2)),
       direction: aspect < 1 ? new THREE.Vector3(0.25, 1.05, 1) : new THREE.Vector3(0.25, 0.78, 1),
     };
   }

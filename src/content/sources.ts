@@ -58,7 +58,6 @@ export const SOURCES: Source[] = [
   { id: 'back', title: 'Adam Back denies he’s Satoshi Nakamoto, CoinDesk, 2026', href: 'https://www.coindesk.com/markets/2026/04/08/adam-back-denies-he-s-satoshi-nakamoto-after-nyt-report-claims-he-s-bitcoin-s-creator', backs: { es: 'El artículo de The New York Times y su negativa.', en: 'The New York Times article and his denial.' } },
   { id: 'schwartz', title: 'David Schwartz again denies being Satoshi Nakamoto, Digital Today, 2026', href: 'https://www.digitaltoday.co.kr/en/view/138402/ripple-ex-cto-david-schwartz-again-denies-being-satoshi-nakamoto', backs: { es: 'El rumor de diciembre de 2026.', en: 'The rumor of December 2026.' } },
   { id: 'price', title: 'History of bitcoin, Wikipedia', href: 'https://en.wikipedia.org/wiki/History_of_bitcoin', backs: { es: 'Las caídas del precio.', en: 'The price falls.' } },
-  { id: 'unbounded', title: 'Unbounded, Google Fonts', href: 'https://fonts.google.com/specimen/Unbounded/about', backs: { es: 'La letra de los títulos, pagada desde una blockchain.', en: 'The headline typeface, paid for from a blockchain.' } },
 ];
 
 /** Position in the list at the end of the page, starting at 1. Throws on a key that does not exist. */

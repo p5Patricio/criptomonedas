@@ -35,7 +35,7 @@ Reserved for later, not configured yet: `criptomonedas.symmetricalcode.com`.
 
 ## Visual rules
 
-- Orange is a seal, or something you press. Green is the paper and the moulds. Dark means it does not fit, or it is yours in the attack.
+- Copper is a seal, or something you press. Green is aged copper and marks the moulds. Steel is the block. Dark means it does not fit, or it is yours in the attack.
 - Pins always come from a real hash. Never draw a decorative one.
 - Every color outside the 3D blocks comes from a token in `global.css`, so both themes stay complete.
 - Scenes render only while something moves, and jump to the result when the visitor prefers reduced motion.

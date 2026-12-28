@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { copy } from '@/content';
 import type { Lang } from '@/content/lang';
 import { blockSeal, brokenLinks, buildChain, editBlock, remould } from '@/domain/chain';
+import { Bench } from '@/ui/Bench';
 import { Stage } from '@/ui/Stage';
 
 const load = () => import('@/scene/scenes/ChainScene');
@@ -41,10 +42,11 @@ export default function ChainLesson({ lang }: { lang: Lang }) {
         : t.intact;
 
   return (
-    <div className="lesson lesson--chain">
+    <Bench id="t-cadena" title={t.heading} intro={t.intro} layout="wide" className="chain" stage={
       <Stage load={load} state={state} onPick={(i) => { setFocus(i); document.getElementById(`pago-${i}`)?.focus({ preventScroll: true }); }}
-        label={t.stageLabel(message)} failed={copy[lang].stage.failed} />
+        label={t.stageLabel(message)} failed={copy[lang].stage.failed} />}>
       <p className="verdict" role="status" data-bad={broken.length > 0}>{message}</p>
+      <button type="button" className="quiet" disabled={!edited && !rebuilt} onClick={() => setChain(original)}>{t.reset}</button>
       <ol className="chain-fields">
         {chain.map((block, i) => (
           <li key={i} data-broken={broken.includes(i)}>
@@ -55,7 +57,6 @@ export default function ChainLesson({ lang }: { lang: Lang }) {
           </li>
         ))}
       </ol>
-      <button type="button" className="quiet" disabled={!edited && !rebuilt} onClick={() => setChain(original)}>{t.reset}</button>
-    </div>
+    </Bench>
   );
 }

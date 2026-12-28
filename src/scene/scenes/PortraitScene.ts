@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { SceneModel, type Frame } from '../engine';
+import { metal, rounded as crowned } from '../parts';
 import { Springs } from '../springs';
 
 export type Relief = 'figure' | 'headline' | 'spelling' | 'hours' | 'coins' | 'silence';
@@ -62,9 +62,9 @@ export default class PortraitScene extends SceneModel<PortraitState> {
   private readonly height = new Springs(N, 70, 13);
   private readonly press = new Springs(N, 120, 16);
   private readonly wall = new THREE.Plane(new THREE.Vector3(0, 0, 1), -0.4);
-  private readonly low = new THREE.Color('#1d5a48');
-  private readonly high = new THREE.Color('#ffe9d6');
-  private readonly mid = new THREE.Color('#ff6a1c');
+  private readonly low = new THREE.Color('#2f3f3b');
+  private readonly high = new THREE.Color('#f6dccb');
+  private readonly mid = new THREE.Color('#c98260');
   private pressed = false;
   private fresh = true;
 
@@ -72,8 +72,8 @@ export default class PortraitScene extends SceneModel<PortraitState> {
     super();
     const side = CELL * 0.9;
     this.pins = new THREE.InstancedMesh(
-      new RoundedBoxGeometry(side, side, RISE + 0.3, 1, 0.018),
-      new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 0.45 }), N);
+      crowned(side, side, RISE + 0.3, 0.01, 1, 0.24),
+      metal('#ffffff', 0.4, 0.85), N);
     this.pins.castShadow = this.pins.receiveShadow = true;
     this.pins.frustumCulled = false;
     this.scene.add(this.pins);
@@ -84,7 +84,7 @@ export default class PortraitScene extends SceneModel<PortraitState> {
     sun.shadow.bias = -0.0005;
     sun.shadow.normalBias = 0.015;
     Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4, near: 0.1, far: 20 });
-    this.scene.add(sun, new THREE.HemisphereLight('#bfe8d2', '#0c2a22', 0.35));
+    this.scene.add(sun, new THREE.HemisphereLight('#dfe9ee', '#141b1a', 0.3));
   }
 
   set({ relief, date }: PortraitState, instant: boolean) {

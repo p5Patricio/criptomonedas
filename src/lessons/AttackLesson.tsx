@@ -28,10 +28,10 @@ export default function AttackLesson({ lang }: { lang: Lang }) {
         : t.allYours;
 
   return (
-    <div className="lesson lesson--side">
+    <div className="bench__split">
       <Stage load={load} state={state} onPick={pick} label={t.stageLabel(message)} failed={copy[lang].stage.failed} />
-      <div className="panel">
-        <h3 className="panel__title">{t.heading}</h3>
+      <div className="bench__body">
+        <h3>{t.heading}</h3>
         <p>{t.intro}</p>
         <label htmlFor="tuyas">{t.sliderLabel} <strong>{yours}</strong></label>
         <input id="tuyas" type="range" min={1} max={COMPUTERS} value={yours} onChange={(e) => take(Number(e.target.value))} />

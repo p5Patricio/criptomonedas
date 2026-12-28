@@ -7,10 +7,8 @@ import HeroLesson from '@/lessons/HeroLesson';
 import ChainLesson from '@/lessons/ChainLesson';
 import MiningLesson from '@/lessons/MiningLesson';
 import AnatomyLesson from '@/lessons/AnatomyLesson';
-import PaymentLesson from '@/lessons/PaymentLesson';
-import SignatureLesson from '@/lessons/SignatureLesson';
+import NetworkLesson from '@/lessons/NetworkLesson';
 import ForkLesson from '@/lessons/ForkLesson';
-import AttackLesson from '@/lessons/AttackLesson';
 import ComboLesson from '@/lessons/ComboLesson';
 import HistoryLesson from '@/lessons/HistoryLesson';
 import SatoshiLesson from '@/lessons/SatoshiLesson';
@@ -52,161 +50,115 @@ const AGENCY = 'https://www.symmetricalcode.com/';
     <HeroLesson lang={lang} client:load />
 
     <section class="chapter" id="cadena" aria-labelledby="t-cadena">
-      <div class="chapter__head">
-        <h2 id="t-cadena">{t.chain.heading}</h2>
-        <p>{t.chain.intro}</p>
-      </div>
       <ChainLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
     </section>
 
     <section class="chapter" id="mineria" aria-labelledby="t-mineria">
-      <div class="chapter__head">
-        <h2 id="t-mineria">{t.mining.heading}</h2>
-        <p>{t.mining.intro}</p>
-      </div>
       <MiningLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
-      <div class="notes">
-        {t.mining.notes.map((n) => (
-          <div>
-            <h3>{n.title}</h3>
-            <p>{n.text} <Cites ids={n.cite} lang={lang} /></p>
-          </div>
-        ))}
-      </div>
     </section>
 
     <section class="chapter" id="bloque" aria-labelledby="t-bloque">
-      <div class="chapter__head">
-        <h2 id="t-bloque">{t.anatomy.heading}</h2>
-        <p>{t.anatomy.intro} <Cites ids={t.anatomy.cite} lang={lang} /></p>
-      </div>
       <AnatomyLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
     </section>
 
     <section class="chapter" id="red" aria-labelledby="t-red">
-      <div class="chapter__head">
-        <h2 id="t-red">{t.signature.chapterHeading}</h2>
-        <p>{t.signature.chapterIntro}</p>
-      </div>
-      <SignatureLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
-      <PaymentLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
-      <AttackLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
+      <NetworkLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
     </section>
 
     <section class="chapter" id="reglas" aria-labelledby="t-reglas">
-      <div class="chapter__head">
-        <h2 id="t-reglas">{t.rules.heading}</h2>
-        <p>{t.rules.intro}</p>
-      </div>
       <ForkLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
-      <div class="notes">
-        {t.rules.notes.map((n) => (
-          <div>
-            <h3>{n.title}</h3>
-            <p>{n.text} <Cites ids={n.cite} lang={lang} /></p>
-          </div>
-        ))}
-      </div>
     </section>
 
     <section class="chapter" id="diferencia" aria-labelledby="t-diferencia">
-      <div class="chapter__head">
-        <h2 id="t-diferencia">{t.combo.heading}</h2>
-        <p>{t.combo.intro}</p>
-      </div>
       <ComboLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
-      <div class="notes">
-        {t.combo.notes.map((n) => (
-          <div>
-            <h3>{n.title}</h3>
-            <p>{n.text}</p>
-          </div>
-        ))}
-      </div>
     </section>
 
-    <section class="chapter chapter--history" id="historia" aria-labelledby="t-historia">
-      <div class="chapter__head">
-        <h2 id="t-historia">{t.history.heading}</h2>
-        <p>{t.history.intro}</p>
-      </div>
+    <section class="chapter" id="historia" aria-labelledby="t-historia">
       <HistoryLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
     </section>
 
     <section class="chapter" id="personas" aria-labelledby="t-personas">
-      <div class="chapter__head">
-        <h2 id="t-personas">{t.people.heading}</h2>
-        <p>{t.people.intro}</p>
-      </div>
-      <ul class="people">
-        {t.people.items.map((p) => (
-          <li>
-            <SealMark text={p.name} />
-            <div>
-              <h3>{p.name}</h3>
-              <p class="people__piece">{p.piece}</p>
+      <div class="bench bench--wide">
+        <header class="bench__head">
+          <h2 id="t-personas">{t.people.heading}</h2>
+          <p>{t.people.intro}</p>
+        </header>
+        <ul class="cells cells--people">
+          {t.people.items.map((p) => (
+            <li>
+              <SealMark text={p.name} />
+              <div>
+                <h3>{p.name}</h3>
+                <p class="cells__role">{p.piece}</p>
+              </div>
               <p>{p.text} <Cites ids={p.cite} lang={lang} /></p>
-            </div>
-          </li>
-        ))}
-      </ul>
-    </section>
-
-    <section class="dark" id="satoshi" aria-labelledby="t-satoshi">
-      <div class="chapter__head">
-        <h2 id="t-satoshi">{t.satoshi.heading}</h2>
-        <p>{t.satoshi.intro}</p>
-      </div>
-      <SatoshiLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
-      <div class="suspects">
-        <h3>{t.suspects.heading}</h3>
-        <p>{t.suspects.intro}</p>
-        <dl>
-          {t.suspects.items.map((s) => (
-            <div>
-              <dt>{s.name}</dt>
-              <dd>{s.text} <Cites ids={s.cite} lang={lang} /></dd>
-            </div>
+            </li>
           ))}
-        </dl>
+        </ul>
       </div>
     </section>
 
-    <section class="chapter chapter--limits" aria-labelledby="t-limites">
-      <div class="chapter__head">
-        <h2 id="t-limites">{t.limits.heading}</h2>
-        <p>{t.limits.intro}</p>
+    <section class="chapter" id="satoshi" aria-labelledby="t-satoshi">
+      <SatoshiLesson lang={lang} client:visible={{ rootMargin: '400px' }} />
+    </section>
+
+    <section class="chapter" aria-labelledby="t-limites">
+      <div class="bench bench--wide">
+        <header class="bench__head">
+          <h2 id="t-limites">{t.limits.heading}</h2>
+          <p>{t.limits.intro}</p>
+        </header>
+        <ul class="cells">
+          {t.limits.items.map((item) => (
+            <li>
+              <h3>{item.title}</h3>
+              <p>{item.text} <Cites ids={item.cite} lang={lang} /></p>
+            </li>
+          ))}
+        </ul>
       </div>
-      <ul class="limits">
-        {t.limits.items.map((item) => (
-          <li>
-            <h3>{item.title}</h3>
-            <p>{item.text} <Cites ids={item.cite} lang={lang} /></p>
-          </li>
-        ))}
-      </ul>
     </section>
   </main>
 
   <footer class="foot">
     <div class="foot__agency">
-      <img src={asset('/symmetrical-code.svg')} alt="" width="72" height="72" loading="lazy" />
-      <h2>{t.footer.heading}</h2>
-      <p>{t.footer.text}</p>
+      <img src={asset('/symmetrical-code.svg')} alt="" width="56" height="56" loading="lazy" />
+      <div>
+        <h2>{t.footer.heading}</h2>
+        <p>{t.footer.text}</p>
+      </div>
       <a class="press" href={AGENCY}>{t.footer.cta}</a>
     </div>
-    <section class="sources" id="fuentes" aria-labelledby="t-fuentes">
+    <section class="sources" aria-labelledby="t-fuentes">
       <h2 id="t-fuentes">{t.sources.heading}</h2>
       <p>{t.sources.intro}</p>
-      <ol>
-        {SOURCES.map((s) => (
-          <li id={`fuente-${s.id}`} tabindex="-1">
-            <a href={s.href} rel="noopener" lang={lang === 'es' ? 'en' : undefined}>{s.title}</a>
-            {' '}
-            <span>{s.backs[lang]}</span>
-          </li>
-        ))}
-      </ol>
+      <details id="fuentes">
+        <summary>{t.sources.open(SOURCES.length)}</summary>
+        <ol>
+          {SOURCES.map((s) => (
+            <li id={`fuente-${s.id}`} tabindex="-1">
+              <a href={s.href} rel="noopener" lang={lang === 'es' ? 'en' : undefined}>{s.title}</a>
+              {' '}
+              <span>{s.backs[lang]}</span>
+            </li>
+          ))}
+        </ol>
+      </details>
     </section>
   </footer>
+
+  <script>
+    // A citation points inside the folded list, so unfold it before the browser jumps there.
+    const list = document.getElementById('fuentes') as HTMLDetailsElement;
+    const unfold = (hash: string) => { if (hash.startsWith('#fuente-')) list.open = true; };
+    document.addEventListener('click', (e) => {
+      const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#fuente-"]');
+      if (link) unfold(link.hash);
+    });
+    addEventListener('hashchange', () => unfold(location.hash));
+    if (location.hash.startsWith('#fuente-')) {
+      unfold(location.hash);
+      document.querySelector(location.hash)?.scrollIntoView();
+    }
+  </script>
 </Page>

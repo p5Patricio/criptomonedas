@@ -53,7 +53,7 @@ describe('content', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('cites valid, matching source ids in both languages and covers every source except unbounded', () => {
+  it('cites valid, matching source ids in both languages and covers every source', () => {
     const validIds = new Set(SOURCES.map((s) => s.id));
     const cited = new Set<string>();
 
@@ -70,7 +70,7 @@ describe('content', () => {
       }
     });
 
-    const missing = SOURCES.map((s) => s.id).filter((id) => id !== 'unbounded' && !cited.has(id));
+    const missing = SOURCES.map((s) => s.id).filter((id) => !cited.has(id));
     expect(missing).toEqual([]);
   });
 

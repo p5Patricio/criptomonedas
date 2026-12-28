@@ -4,6 +4,7 @@ import type { Lang } from '@/content/lang';
 import { expectedAttempts, mine } from '@/domain/mining';
 import { flatPins } from '@/domain/seal';
 import { sealOf } from '@/domain/sha256';
+import { Bench, Notes } from '@/ui/Bench';
 import { Stage } from '@/ui/Stage';
 
 const load = () => import('@/scene/scenes/SealScene');
@@ -75,24 +76,27 @@ export default function MiningLesson({ lang }: { lang: Lang }) {
   const state = useMemo(() => ({ seal, required: difficulty, searching }), [seal, difficulty, searching]);
 
   return (
-    <div className="lesson lesson--side">
-      <Stage load={load} state={state} label={t.stageLabel(flatPins(seal), difficulty)} failed={copy[lang].stage.failed} />
-      <div className="panel">
-        <p>{t.rule(difficulty)}</p>
-        <p className="attempt"><span>{text}</span> <strong>{nonce}</strong></p>
-        <p className="small">{t.nonceHint}</p>
+    <Bench id="t-mineria" title={t.heading} intro={t.intro} layout="side" stage={
+      <Stage load={load} state={state} label={t.stageLabel(flatPins(seal), difficulty)} failed={copy[lang].stage.failed} />}>
+        <p className="small">{t.rule(difficulty)}</p>
         <label htmlFor="dificultad">{t.difficultyLabel} <strong>{difficulty}</strong></label>
         <input id="dificultad" type="range" min={1} max={5} value={difficulty} onChange={(e) => choose(Number(e.target.value))} />
         <p className="small">{t.average(number.format(expectedAttempts(difficulty)))}</p>
-        <button type="button" className="press" onClick={searching ? stop : start}>
-          {searching ? t.stop : status === 'found' ? t.again : t.start}
-        </button>
-        <p className="tally"><strong>{number.format(tries)}</strong> {t.triesUnit(tries)}</p>
+        <div className="row">
+          <button type="button" className="press" onClick={searching ? stop : start}>
+            {searching ? t.stop : status === 'found' ? t.again : t.start}
+          </button>
+          <p className="tally"><strong>{number.format(tries)}</strong> {t.triesUnit(tries)}</p>
+        </div>
+        <div className="readout">
+          <p className="attempt"><span>{text}</span> <strong>{nonce}</strong></p>
+          <p className="small">{t.nonceHint}</p>
+        </div>
         <p role="status" className="tally__note">
           {status === 'found' && t.found(tries, number.format(tries))}
           {searching && t.searching}
         </p>
-      </div>
-    </div>
+        <Notes name="mineria" items={t.notes} lang={lang} />
+    </Bench>
   );
 }

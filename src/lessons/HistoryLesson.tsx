@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { copy } from '@/content';
 import type { Lang } from '@/content/lang';
 import { blockSeal, buildChain } from '@/domain/chain';
+import { Bench } from '@/ui/Bench';
 import { Cites } from '@/ui/Cites';
 import { Stage } from '@/ui/Stage';
 
@@ -36,11 +37,11 @@ export default function HistoryLesson({ lang }: { lang: Lang }) {
   }, [at]);
 
   return (
-    <div className="lesson lesson--history">
-      <Stage load={load} state={state} onPick={setAt} label={t.stageLabel(t.events.length, event.year, event.title)} failed={copy[lang].stage.failed} />
+    <Bench id="t-historia" title={t.heading} intro={t.intro} layout="wide" className="history" stage={
+      <Stage load={load} state={state} onPick={setAt} label={t.stageLabel(t.events.length, event.year, event.title)} failed={copy[lang].stage.failed} />}>
       <ol className="years" ref={list}>
         {t.events.map((e, i) => (
-          <li key={e.year}><button type="button" className="choice" aria-pressed={i === at} onClick={() => setAt(i)}>{e.year}</button></li>
+          <li key={e.year}><button type="button" aria-current={i === at ? 'step' : undefined} onClick={() => setAt(i)}>{e.year}</button></li>
         ))}
       </ol>
       <div className="history__event">
@@ -53,6 +54,6 @@ export default function HistoryLesson({ lang }: { lang: Lang }) {
           <button type="button" className="press" disabled={at === t.events.length - 1} onClick={() => setAt(at + 1)}>{t.next}</button>
         </div>
       </div>
-    </div>
+    </Bench>
   );
 }

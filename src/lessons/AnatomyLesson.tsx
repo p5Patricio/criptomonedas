@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react';
 import { copy } from '@/content';
 import type { Lang } from '@/content/lang';
 import { GENESIS, headerSeal } from '@/domain/genesis';
+import { Bench } from '@/ui/Bench';
+import { Cites } from '@/ui/Cites';
 import { Stage } from '@/ui/Stage';
 
 const load = () => import('@/scene/scenes/AnatomyScene');
@@ -18,15 +20,14 @@ export default function AnatomyLesson({ lang }: { lang: Lang }) {
   const value = part === NONCE ? String(nonce) : part === SEAL ? `${seal.slice(0, 8)}…${seal.slice(-6)}` : current.value;
 
   return (
-    <div className="lesson lesson--anatomy">
-      <Stage load={load} state={state} onPick={setPart} label={t.stageLabel(current.name)} failed={copy[lang].stage.failed} />
+    <Bench id="t-bloque" title={t.heading} intro={<>{t.intro} <Cites ids={t.cite} lang={lang} /></>} layout="wide" className="anatomy" stage={
+      <Stage load={load} state={state} onPick={setPart} tags={t.parts.map((p, i) => ({ id: String(i), label: p.name, active: i === part, onClick: () => setPart(i) }))} label={t.stageLabel(current.name)} failed={copy[lang].stage.failed} />}>
       <div className="parts" role="group" aria-label={t.groupLabel}>
         {t.parts.map((p, i) => (
           <button key={p.name} type="button" className="choice" aria-pressed={i === part} onClick={() => setPart(i)}>{p.name}</button>
         ))}
       </div>
-      <div className="anatomy__detail">
-        <div aria-live="polite">
+        <div className="anatomy__part" aria-live="polite">
           <h3>{current.name}</h3>
           <p className="value">{value}</p>
           <p>{current.text}</p>
@@ -43,7 +44,6 @@ export default function AnatomyLesson({ lang }: { lang: Lang }) {
             <button type="button" className="quiet" disabled={real} onClick={() => setNonce(GENESIS.nonce)}>{t.reset}</button>
           </div>
         </div>
-      </div>
-    </div>
+    </Bench>
   );
 }

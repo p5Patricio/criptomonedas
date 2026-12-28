@@ -7,8 +7,8 @@ const WAVE_EASING = 'cubic-bezier(0.3, 0.1, 0.3, 1)';
 const RIPPLE_MARGIN = 2.6;
 
 const THEME_COLOR: Record<Theme, string> = {
-  light: '#b4dcae',
-  dark: '#17453a',
+  light: '#dbe1df',
+  dark: '#1b2523',
 };
 
 interface ActiveTransition {

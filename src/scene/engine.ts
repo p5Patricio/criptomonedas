@@ -1,7 +1,7 @@
 import * as THREE from 'three';
-import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { currentTheme, type Theme } from '@/theme/theme';
 import { applySceneTheme, untheme } from './parts';
+import { studio } from './studio';
 
 /**
  * One WebGL context draws every scene on the page and copies the result to each
@@ -15,7 +15,7 @@ let last = 0;
 
 function bakeEnvironment(gl: THREE.WebGLRenderer) {
   const pmrem = new THREE.PMREMGenerator(gl);
-  const { texture } = pmrem.fromScene(new RoomEnvironment(), 0.05);
+  const { texture } = pmrem.fromScene(studio(), 0.025);
   pmrem.dispose();
   return texture;
 }
@@ -24,7 +24,8 @@ function getRenderer() {
   if (renderer) return renderer;
   renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(1);
-  renderer.toneMapping = THREE.NeutralToneMapping;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.08;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setScissorTest(true);
@@ -80,6 +81,8 @@ export abstract class SceneModel<S> {
   /** Moves everything one step and says whether something is still moving. */
   abstract step(dt: number): boolean;
   abstract frame(aspect: number): Frame;
+  /** Where a caption for this part belongs, or null while the part is out of the scene. */
+  anchor?(id: string): THREE.Vector3 | null;
   /** Pointer over the canvas, -1 to 1, or null when it leaves. Returns true if the scene reacts. */
   hover?(ray: THREE.Raycaster | null): boolean;
 }
@@ -96,13 +99,15 @@ export class Stage<S> {
   private cam: { center: THREE.Vector3; size: THREE.Vector3; direction: THREE.Vector3 } | null = null;
   private slow = 0;
   private detail = 1;
+  /** Captions that follow parts of the scene, by anchor id. */
+  tags: Map<string, HTMLElement> | null = null;
   readonly calm = matchMedia('(prefers-reduced-motion: reduce)');
 
   constructor(private readonly canvas: HTMLCanvasElement, readonly model: SceneModel<S>, private readonly turnable = true) {
     getRenderer();
     this.context = canvas.getContext('2d')!;
     model.scene.environment = environment;
-    model.scene.environmentIntensity = 0.5;
+    model.scene.environmentIntensity = 1.15;
     stages.add(this as Stage<unknown>);
 
     const resize = new ResizeObserver(() => this.wake());
@@ -247,6 +252,19 @@ export class Stage<S> {
     gl.render(this.model.scene, this.camera);
     this.context.clearRect(0, 0, w, h);
     this.context.drawImage(buffer, 0, buffer.height - h, w, h, 0, 0, w, h);
+    this.placeTags(cssW, cssH);
+  }
+
+  private placeTags(w: number, h: number) {
+    this.tags?.forEach((element, id) => {
+      const at = this.model.anchor?.(id)?.project(this.camera);
+      element.style.visibility = at ? 'visible' : 'hidden';
+      if (!at) return;
+      const half = element.offsetWidth / 2 + 6;
+      const x = THREE.MathUtils.clamp(((at.x + 1) / 2) * w, half, Math.max(half, w - half));
+      const y = Math.max(element.offsetHeight + 4, ((1 - at.y) / 2) * h);
+      element.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) translate(-50%, -100%)`;
+    });
   }
 
   private listen() {

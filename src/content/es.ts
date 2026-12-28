@@ -55,8 +55,8 @@ export const es = {
     intro: 'Si rehacer moldes fuera gratis, cualquiera podría reescribir la historia. Bitcoin pide que el sello cumpla una regla difícil. Buscarlo se llama minar o prueba de trabajo, y aquí tu computadora lo hace de verdad.',
     text: 'Ana paga 5 a Beto',
     stageLabel: (flat: number, required: number) => `Sello del bloque con ${flat} ${flat === 1 ? 'clavija plana' : 'clavijas planas'} al inicio. ${required === 1 ? 'Se necesita 1.' : `Se necesitan ${required}.`}`,
-    rule: (difficulty: number) => `Regla: el bloque solo entra si su sello empieza con ${difficulty === 1 ? 'la primera clavija' : `las primeras ${difficulty} clavijas`} a ras. No se puede calcular qué número lo logra. Hay que probar uno, mirar el sello y volver a probar.`,
-    nonceHint: 'El número en naranja es el nonce: lo único que cambia. Las clavijas verdes todavía no cumplen; las blancas, sí.',
+    rule: (difficulty: number) => `Regla: ${difficulty === 1 ? 'la primera clavija debe' : `las primeras ${difficulty} clavijas deben`} quedar a ras. No se puede calcular qué número lo logra: hay que probar uno tras otro.`,
+    nonceHint: 'El número resaltado es el nonce: lo único que cambia. Las clavijas verdes todavía no cumplen; las plateadas, sí.',
     difficultyLabel: 'Clavijas que deben quedar a ras:',
     average: (formatted: string) => `En promedio, ${formatted} intentos. Cada clavija más multiplica el trabajo por 16.`,
     stop: 'Detener',
@@ -105,6 +105,7 @@ export const es = {
     reset: 'Volver al original',
   },
   signature: {
+    tab: 'La firma',
     chapterHeading: 'Todos tienen una copia',
     chapterIntro: 'Un archivo se copia gratis, así que el dinero digital siempre tuvo un problema: gastar lo mismo dos veces. Los bancos lo evitan llevando la cuenta. Bitcoin lo evita haciendo que la lleven todos.',
     start: 'Ana le paga 5 a Beto',
@@ -122,6 +123,8 @@ export const es = {
     signatureLabel: 'Firma',
   },
   payment: {
+    tab: 'Un pago',
+    wallet: 'Cartera de Ana',
     heading: 'Sigue un pago',
     stageLabel: (title: string, text: string) => `Siete computadoras conectadas entre sí, cada una con su copia de la cadena. ${title}: ${text}`,
     repeat: 'Repetir el pago',
@@ -135,6 +138,7 @@ export const es = {
     ],
   },
   attack: {
+    tab: 'Un ataque',
     heading: 'Ahora haz trampa',
     intro: 'Pagaste algo y quieres borrar ese pago. Para lograrlo necesitas que tu versión de la cadena crezca más rápido que la del resto.',
     sliderLabel: 'Computadoras bajo tu control:',
@@ -169,8 +173,10 @@ export const es = {
     ],
   },
   fork: {
-    stageLabel: (choice: string, text: string) => `Una cadena de bloques recibe una regla nueva, en naranja. ${choice}: ${text}`,
+    stageLabel: (choice: string, text: string) => `Una cadena de bloques recibe una regla nueva, en cobre. ${choice}: ${text}`,
     groupLabel: 'Qué pasa con la regla nueva',
+    oldRule: 'Regla anterior',
+    newRule: 'Regla nueva',
     outcomes: [
       {
         outcome: 'adopted' as ForkState['outcome'],
@@ -270,6 +276,7 @@ export const es = {
     intro: 'Quien unió las piezas firmó como Satoshi Nakamoto, trabajó con otras personas durante unos dos años y desapareció. Estas son las pistas que dejó.',
     date: ['3 ENE', '2009'],
     stageLabel: (name: string) => `Muro de 2240 clavijas que forma un relieve. Pista: ${name}.`,
+    tab: 'Las pistas',
     groupLabel: 'Pistas sobre Satoshi',
     clues: [
       { relief: 'figure' as Relief, name: 'El nombre', text: 'Satoshi Nakamoto decía ser un hombre japonés nacido en 1975. Escribía en un inglés impecable y nunca mostró una foto ni usó la voz. Pudo ser una persona o un grupo.', cite: ['satoshi'] },
@@ -310,6 +317,7 @@ export const es = {
   },
   sources: {
     heading: 'Fuentes',
+    open: (n: number) => `Ver las ${n} fuentes`,
     intro: 'Los números junto a cada dato llevan a esta lista. Consultadas en diciembre de 2026.',
     citeLabel: (n: number, title: string) => `Fuente ${n}: ${title}`,
   },

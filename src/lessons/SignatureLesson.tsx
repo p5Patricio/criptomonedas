@@ -58,10 +58,10 @@ export default function SignatureLesson({ lang }: { lang: Lang }) {
   const short = (hex: string) => `${hex.slice(0, 10)}…${hex.slice(-10)}`;
 
   return (
-    <div className="lesson lesson--side lesson--sign">
+    <div className="bench__split">
       <Stage load={load} state={state} label={t.stageLabel(valid)} failed={copy[lang].stage.failed} />
-      <div className="panel">
-        <h3 className="panel__title">{t.heading}</h3>
+      <div className="bench__body">
+        <h3>{t.heading}</h3>
         <p>{t.intro}</p>
         <label htmlFor="mensaje">{t.inputLabel}</label>
         <input id="mensaje" type="text" value={text} maxLength={40} autoComplete="off" spellCheck={false} onChange={(e) => setText(e.target.value)} />

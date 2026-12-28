@@ -14,10 +14,10 @@ export default function PaymentLesson({ lang }: { lang: Lang }) {
   const current = t.steps[step]!;
   const last = step === t.steps.length - 1;
   return (
-    <div className="lesson lesson--side lesson--flip">
-      <Stage load={load} state={state} label={t.stageLabel(current.title, current.text)} failed={copy[lang].stage.failed} />
-      <div className="panel">
-        <h3 className="panel__title">{t.heading}</h3>
+    <div className="bench__split">
+      <Stage load={load} state={state} tags={[{ id: 'wallet', label: t.wallet }]} label={t.stageLabel(current.title, current.text)} failed={copy[lang].stage.failed} />
+      <div className="bench__body">
+        <h3>{t.heading}</h3>
         <ol className="steps">
           {t.steps.map((s, i) => (
             <li key={s.title}>
